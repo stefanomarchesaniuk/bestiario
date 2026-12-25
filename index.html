@@ -33,9 +33,9 @@ h1{font-size:28px;margin:0;flex:1;min-width:0}
 .lang button{border:0;background:none;padding:6px 11px;min-height:36px}
 .lang button[aria-pressed=true]{background:var(--on);color:var(--onx)}
 header :focus-visible{outline-color:var(--on)}
-.gens{display:grid;grid-template-columns:repeat(9,1fr);margin-top:10px;border:2px solid currentColor;border-radius:6px;overflow:hidden}
+.gens{display:grid;grid-template-columns:auto repeat(9,1fr);margin-top:10px;border:2px solid currentColor;border-radius:6px;overflow:hidden}
 .gens button{border:0;border-left:2px solid var(--on);background:none;height:44px;font-size:22px;padding:0}
-.gens button:first-child{border-left:0}
+.gens button:first-child{border-left:0;padding:0 18px}.lungo{display:none}
 .gens button[aria-pressed=true]{background:var(--on);color:var(--onx)}
 .row{display:flex;gap:8px;margin-top:10px}
 .row select,.row .btn,#q{height:46px;border-radius:6px;border:2px solid transparent;background:var(--card);color:var(--ink)}
@@ -45,9 +45,9 @@ header :focus-visible{outline-color:var(--on)}
 #q{width:100%;padding:0 12px;font-size:16px}
 #q::placeholder{color:var(--mute);opacity:1}
 #sug{position:absolute;z-index:20;left:0;right:0;top:50px;margin:0;padding:4px;list-style:none;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;max-height:320px;overflow:auto;box-shadow:0 8px 24px #0004}
-#sug li{padding:9px 10px;border-radius:4px;display:flex;gap:10px;cursor:pointer}
+#sug li{padding:10px;min-height:44px;align-items:center;border-radius:4px;display:flex;gap:10px;cursor:pointer}
 #sug li[aria-selected=true]{background:var(--c);color:var(--on)}
-#sug .no{opacity:.6}
+#sug li+li{border-top:1px solid var(--line)}#sug li:hover:not([aria-selected=true]),#sug li:active{background:var(--bg)}#sug .no{color:var(--mute)}
 #sug small{margin-left:auto;text-align:right}
 .num{font-variant-numeric:tabular-nums}
 
@@ -123,10 +123,11 @@ footer{color:var(--mute);font-size:14px;padding:0 16px 28px}footer a{color:inher
  #sopen{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}
  .lang button{min-height:40px}
  .sr{display:none;margin:0}#sclose{border:0;background:none;padding:0 6px;font-weight:700}
- .cerca .top{display:none}.cerca .sr{display:flex}#q{height:44px}#sug{max-height:min(320px,50dvh)}
+ .cerca .top{display:none}.cerca .sr{display:flex}#q{height:44px}#sug{max-height:calc(var(--vv,60dvh) - 72px);right:calc(-1*var(--ann,0px))}
  .sel{display:none}
  .scelta .sel{display:block;position:fixed;z-index:30;left:0;right:0;bottom:0;max-height:90dvh;overflow:auto;background:var(--c);color:var(--on);padding:16px 16px calc(16px + env(safe-area-inset-bottom));border-radius:14px 14px 0 0;transition:background .25s}
- .sel .gens{margin:0}.sel .gens button{height:52px}
+ .sel .gens{margin:0;grid-template-columns:repeat(9,1fr)}.gens button:first-child{grid-column:1/-1;border-bottom:2px solid var(--on)}.gens button:nth-child(2){border-left:0}.lungo{display:inline}.corto{display:none}
+ .sel .gens button{height:52px}
  #games{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
  #games button{min-height:48px;border:2px solid var(--on);border-radius:6px;background:none;padding:4px 8px}
  #games [aria-pressed=true]{background:var(--on);color:var(--onx);font-weight:700}
@@ -210,29 +211,34 @@ footer{color:var(--mute);font-size:14px;padding:0 16px 28px}footer a{color:inher
 <script>
 const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
 const SPR='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/',CRY='https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/',API='https://pokeapi.co/api/v2/pokemon-species/';
+// gen 0 = tutte le generazioni, con immagini HOME e l'ultima voce disponibile
 const ROM=['','I','II','III','IV','V','VI','VII','VIII','IX'];
 // un colore per gioco: è il gioco a tingere la pagina
-const COL={red:'#c22f2b',blue:'#2f5fb3',yellow:'#f0c52e',gold:'#c99a2e',silver:'#9aa7b3',crystal:'#5bb8d0',ruby:'#a51d36',sapphire:'#1f4f9e',emerald:'#1d8a5b',firered:'#e2602c',leafgreen:'#6aa83a',diamond:'#6f9fd6',pearl:'#dda0b8',platinum:'#8b8f9c',heartgold:'#d9a520',soulsilver:'#8fa3b8',black:'#2b2d33',white:'#dfe2e4','black-2':'#23364f','white-2':'#e3c9c6',x:'#1c6fb0',y:'#c63a4b','omega-ruby':'#b3271e','alpha-sapphire':'#17539c',sun:'#ee8a22',moon:'#5b4a9c','ultra-sun':'#e0641f','ultra-moon':'#6a3d94','lets-go-pikachu':'#f2c81f','lets-go-eevee':'#a8713c',sword:'#1f93b8',shield:'#b8204f','brilliant-diamond':'#4f9fd8','shining-pearl':'#d987a8','legends-arceus':'#3f6f66',scarlet:'#c9341f',violet:'#6b3fa0','legends-za':'#2f9a62'};
+const COL={home:'#0f7f83',red:'#c22f2b',blue:'#2f5fb3',yellow:'#f0c52e',gold:'#c99a2e',silver:'#9aa7b3',crystal:'#5bb8d0',ruby:'#a51d36',sapphire:'#1f4f9e',emerald:'#1d8a5b',firered:'#e2602c',leafgreen:'#6aa83a',diamond:'#6f9fd6',pearl:'#dda0b8',platinum:'#8b8f9c',heartgold:'#d9a520',soulsilver:'#8fa3b8',black:'#2b2d33',white:'#dfe2e4','black-2':'#23364f','white-2':'#e3c9c6',x:'#1c6fb0',y:'#c63a4b','omega-ruby':'#b3271e','alpha-sapphire':'#17539c',sun:'#ee8a22',moon:'#5b4a9c','ultra-sun':'#e0641f','ultra-moon':'#6a3d94','lets-go-pikachu':'#f2c81f','lets-go-eevee':'#a8713c',sword:'#1f93b8',shield:'#b8204f','brilliant-diamond':'#4f9fd8','shining-pearl':'#d987a8','legends-arceus':'#3f6f66',scarlet:'#c9341f',violet:'#6b3fa0','legends-za':'#2f9a62'};
 const TC=[0,'#6d6d5c','#a8322b','#5d78ad','#8a3f91','#94692a','#80702f','#66780f','#5d4a83','#57707f','#c4511a','#2a6bb5','#3a7d32','#8f7000','#c83d67','#277f86','#5637c4','#4d4039','#b3508c'];
-const DEF={1:'red',2:'gold',3:'ruby',4:'diamond',5:'black',6:'x',7:'ultra-sun',8:'sword',9:'scarlet'};
-const L={it:{gen:'Generazione',game:'Gioco',list:'Elenco',close:'Chiudi',ph:'Nome o numero',count:n=>n+' Pokémon',prev:'Precedente',next:'Successivo',shiny:'Shiny',noshiny:'Shiny (dalla II gen.)',cry:'Verso',share:'Copia link',copied:'Link copiato',nocry:'Questo browser non riesce a riprodurre il verso.',nolink:'Copia il link dalla barra degli indirizzi.',base:'Normale',cat:'Categoria',h:'Altezza',w:'Peso',stats:'Statistiche',evo:'Linea evolutiva',tot:'Totale',s:['PS','Attacco','Difesa','Att. Speciale','Dif. Speciale','Velocità'],sp:'Speciale',load:'Carico la descrizione…',err:'Descrizione non caricata. Controlla la connessione.',retry:'Riprova',none:'Descrizione non disponibile per questo gioco.',formnote:'Testo della specie, non della forma.',forms:'Forme',evos:'Evoluzioni',search:'Cerca',cancel:'Annulla',done:'Fatto',from:g=>'Pokémon '+g,home:'Sprite di Pokémon HOME: quello del gioco manca',noimg:'Immagine non caricata',missgen:g=>`Questo Pokémon non è nella ${g}ª generazione.`,missgame:g=>`Questo Pokémon non è in ${g}.`,also:'Si trova in:',nf:'Nessun Pokémon trovato',out:'non presente',foot:'Pokédex amatoriale, non ufficiale. Sprite, descrizioni e versi arrivano da <a href="https://pokeapi.co">PokéAPI</a>. Pokémon è un marchio di Nintendo, Creatures e GAME FREAK, che non hanno legami con questa pagina.'},
-en:{gen:'Generation',game:'Game',list:'List',close:'Close',ph:'Name or number',count:n=>n+' Pokémon',prev:'Previous',next:'Next',shiny:'Shiny',noshiny:'Shiny (from Gen II)',cry:'Cry',share:'Copy link',copied:'Link copied',nocry:'This browser can’t play the cry.',nolink:'Copy the link from the address bar.',base:'Regular',cat:'Category',h:'Height',w:'Weight',stats:'Stats',evo:'Evolution line',tot:'Total',s:['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'],sp:'Special',load:'Loading the entry…',err:'Entry not loaded. Check your connection.',retry:'Try again',none:'No entry available for this game.',formnote:'Species entry, not form-specific.',forms:'Forms',evos:'Evolutions',search:'Search',cancel:'Cancel',done:'Done',from:g=>'Pokémon '+g,home:'Pokémon HOME sprite: the game’s own is missing',noimg:'Image not loaded',missgen:g=>`This Pokémon isn’t in Generation ${g}.`,missgame:g=>`This Pokémon isn’t in ${g}.`,also:'Found in:',nf:'No Pokémon found',out:'not available',foot:'Fan-made, unofficial Pokédex. Sprites, entries and cries come from <a href="https://pokeapi.co">PokéAPI</a>. Pokémon is a trademark of Nintendo, Creatures and GAME FREAK, who have no connection with this page.'}};
+const DEF={0:'home',1:'red',2:'gold',3:'ruby',4:'diamond',5:'black',6:'x',7:'ultra-sun',8:'sword',9:'scarlet'};
+const L={it:{gen:'Generazione',all:'Tutte le generazioni',alls:'Tutte',last:'Ultima voce:',game:'Gioco',list:'Elenco',close:'Chiudi',ph:'Nome o numero',count:n=>n+' Pokémon',prev:'Precedente',next:'Successivo',shiny:'Shiny',noshiny:'Shiny (dalla II gen.)',cry:'Verso',share:'Copia link',copied:'Link copiato',nocry:'Questo browser non riesce a riprodurre il verso.',nolink:'Copia il link dalla barra degli indirizzi.',base:'Normale',cat:'Categoria',h:'Altezza',w:'Peso',stats:'Statistiche',evo:'Linea evolutiva',tot:'Totale',s:['PS','Attacco','Difesa','Att. Speciale','Dif. Speciale','Velocità'],sp:'Speciale',load:'Carico la descrizione…',err:'Descrizione non caricata. Controlla la connessione.',retry:'Riprova',none:'Descrizione non disponibile per questo gioco.',formnote:'Testo della specie, non della forma.',forms:'Forme',evos:'Evoluzioni',search:'Cerca',cancel:'Annulla',done:'Fatto',from:g=>'Pokémon '+g,home:'Sprite di Pokémon HOME: quello del gioco manca',noimg:'Immagine non caricata',missgen:g=>`Questo Pokémon non è nella ${g}ª generazione.`,missgame:g=>`Questo Pokémon non è in ${g}.`,also:'Si trova in:',nf:'Nessun Pokémon trovato',out:'non presente',foot:'Pokédex amatoriale, non ufficiale. Sprite, descrizioni e versi arrivano da <a href="https://pokeapi.co">PokéAPI</a>. Pokémon è un marchio di Nintendo, Creatures e GAME FREAK, che non hanno legami con questa pagina.'},
+en:{gen:'Generation',all:'All generations',alls:'All',last:'Latest entry:',game:'Game',list:'List',close:'Close',ph:'Name or number',count:n=>n+' Pokémon',prev:'Previous',next:'Next',shiny:'Shiny',noshiny:'Shiny (from Gen II)',cry:'Cry',share:'Copy link',copied:'Link copied',nocry:'This browser can’t play the cry.',nolink:'Copy the link from the address bar.',base:'Regular',cat:'Category',h:'Height',w:'Weight',stats:'Stats',evo:'Evolution line',tot:'Total',s:['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'],sp:'Special',load:'Loading the entry…',err:'Entry not loaded. Check your connection.',retry:'Try again',none:'No entry available for this game.',formnote:'Species entry, not form-specific.',forms:'Forms',evos:'Evolutions',search:'Search',cancel:'Cancel',done:'Done',from:g=>'Pokémon '+g,home:'Pokémon HOME sprite: the game’s own is missing',noimg:'Image not loaded',missgen:g=>`This Pokémon isn’t in Generation ${g}.`,missgame:g=>`This Pokémon isn’t in ${g}.`,also:'Found in:',nf:'No Pokémon found',out:'not available',foot:'Fan-made, unofficial Pokédex. Sprites, entries and cries come from <a href="https://pokeapi.co">PokéAPI</a>. Pokémon is a trademark of Nintendo, Creatures and GAME FREAK, who have no connection with this page.'}};
 const GAMES=D.G.map(([id,gen,vg,it,en,dir,ext,r])=>{const set=new Set;r.split(',').forEach(p=>{const[a,b]=p.split('-').map(Number);for(let i=a;i<=(b||a);i++)set.add(i)});return{id,gen,vg,it,en,dir:'versions/generation-'+dir,ext,set,ids:[...set].sort((a,b)=>a-b)}});
+GAMES.unshift({id:'home',gen:0,vg:0,it:'Pokémon HOME',en:'Pokémon HOME',dir:'other/home',ext:'png',ids:D.S.map((_,i)=>i+1),set:new Set(D.S.map((_,i)=>i+1))});
 const FORMS=new Map;D.F.forEach(([id,sp,it,en,vgs,h,w,t,s,past])=>{const f={id,sp,it,en,vgs,h,w,t,s,past};(FORMS.get(sp)||FORMS.set(sp,[]).get(sp)).push(f)});
 const S=n=>{const[it,en,from,h,w,t,s,past]=D.S[n-1];return{id:n,sp:n,it,en,from,h,w,t,s,past}};
 const game=id=>GAMES.find(g=>g.id===id);
-let st={g:'red',n:1,f:0,shiny:false,l:'it'},texts=new Map,audio=null;
+let st={g:'home',n:1,f:0,shiny:false,l:'it'},texts=new Map,audio=null;
 try{const m=JSON.parse(localStorage.bestiario||'{}');if(game(m.g))st.g=m.g;if(L[m.l])st.l=m.l}catch(e){}
 const T=()=>L[st.l],G=()=>game(st.g),nm=o=>o[st.l],pad=n=>'#'+String(n).padStart(4,'0');
 const noBase=(g,n)=>(D.nobase[g.vg]||[]).includes(n);
-const formsIn=(g,n)=>(FORMS.get(n)||[]).filter(f=>f.vgs.includes(g.vg));
+const formsIn=(g,n)=>(FORMS.get(n)||[]).filter(f=>!g.gen||f.vgs.includes(g.vg));
+const era=g=>g.gen||9,pix=g=>g.gen>=1&&g.gen<=5;
+// il gioco più recente che ha una voce per questa specie (non quelli dove c'è solo la forma regionale)
+const latest=n=>GAMES.filter(g=>g.gen&&g.set.has(n)&&!noBase(g,n)).reduce((a,g)=>!a||g.gen>a.gen||g.gen===a.gen&&g.vg>a.vg?g:a,null);
 // valori "di allora": vale la voce passata con la generazione più bassa >= a quella scelta
 const pastOf=(p,k,gen)=>{const o=p.past&&p.past[k];if(!o)return null;return Object.keys(o).map(Number).filter(x=>x>=gen).sort((a,b)=>a-b).map(x=>o[x])};
 function typesOf(p,gen){const o=pastOf(p,'t',gen);return o&&o[0]||p.t}
 function statsOf(p,gen){const s=p.s.slice(),o=pastOf(p,'s',gen)||[];let sp=null;for(const e of o.reverse())for(const k in e){if(+k===9)sp=e[k];else s[k-1]=e[k]}
  const N=T().s;return gen===1?[[N[0],s[0]],[N[1],s[1]],[N[2],s[2]],[T().sp,sp??s[3]],[N[5],s[5]]]:N.map((x,i)=>[x,s[i]])}
 function spriteUrl(g,id,shiny,anim){let d=g.dir;if(anim)d+='/animated';if(shiny)d+='/shiny';return SPR+d+'/'+id+'.'+(anim?'gif':g.ext)}
-const thumb=(g,n)=>g.gen<=6?spriteUrl(g,n):SPR+((noBase(g,n)&&formsIn(g,n)[0]?.id)||n)+'.png';
+const thumb=(g,n)=>g.gen&&g.gen<=6?spriteUrl(g,n):SPR+((noBase(g,n)&&formsIn(g,n)[0]?.id)||n)+'.png';
 const norm=s=>s.toLowerCase().replace(/♀/g,' f').replace(/♂/g,' m').normalize('NFD').replace(/[^a-z0-9 ]/g,'').replace(/ +/g,' ').trim();
 
 // --- colore e retino: la grana si affina con le generazioni
@@ -240,7 +246,7 @@ function lum(h){const[r,g,b]=[1,3,5].map(i=>{const v=parseInt(h.slice(i,i+2),16)
 function tint(){const c=COL[st.g],l=lum(c),dark=(l+.05)/.055>1.05/(l+.05);const r=document.documentElement.style;r.setProperty('--c',c);r.setProperty('--on',dark?'#111716':'#fff');r.setProperty('--onx',dark?'#fff':'#111716');document.querySelector('meta[name=theme-color]').content=c;dither()}
 const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
 function dither(){const cv=$('dither'),w=cv.clientWidth,h=cv.clientHeight,gen=G().gen,x=cv.getContext('2d');if(!w)return;
- if(gen>5){cv.width=1;cv.height=h;const g=x.createLinearGradient(0,h*.35,0,h);g.addColorStop(0,COL[st.g]+'00');g.addColorStop(1,COL[st.g]);x.fillStyle=g;x.fillRect(0,0,1,h);cv.style.imageRendering='auto';return}
+ if(!gen||gen>5){cv.width=1;cv.height=h;const g=x.createLinearGradient(0,h*.35,0,h);g.addColorStop(0,COL[st.g]+'00');g.addColorStop(1,COL[st.g]);x.fillStyle=g;x.fillRect(0,0,1,h);cv.style.imageRendering='auto';return}
  const p=[0,10,8,6,4,3][gen],W=Math.ceil(w/p),H=Math.ceil(h/p);cv.width=W;cv.height=H;cv.style.imageRendering='pixelated';x.fillStyle=COL[st.g];
  for(let j=0;j<H;j++){const v=((j/H)-.35)/.65;for(let i=0;i<W;i++)if(v>(BAYER[(j%4)*4+i%4]+.5)/16)x.fillRect(i,j,1,1)}}
 
@@ -255,9 +261,9 @@ function el(t,a,...k){const e=document.createElement(t);for(const x in a)x in e&
 const label=(i,x)=>{$(i).lastElementChild.textContent=x};
 function chrome(){const t=T(),g=G();document.documentElement.lang=st.l;
  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===st.l));
- $('gens').setAttribute('aria-label',t.gen);$('gens').replaceChildren(...ROM.slice(1).map((r,i)=>el('button',{textContent:r,'aria-pressed':String(i+1===g.gen),'aria-label':t.gen+' '+(i+1),onclick:()=>{if(i+1!==G().gen)go({g:DEF[i+1],f:0})}})));
+ $('gens').setAttribute('aria-label',t.gen);$('gens').replaceChildren(...ROM.map((r,i)=>el('button',{'aria-pressed':String(i===g.gen),'aria-label':i?t.gen+' '+i:t.all,onclick:()=>{if(!i)closeSel();if(i!==G().gen)go({g:DEF[i],f:0})}},...(i?[r]:[el('span',{className:'lungo',textContent:t.all}),el('span',{className:'corto',textContent:t.alls})]))));
  $('game').setAttribute('aria-label',t.game);$('game').replaceChildren(...GAMES.filter(x=>x.gen===g.gen).map(x=>el('option',{value:x.id,textContent:nm(x)})));$('game').value=g.id;
- $('openlist').textContent=t.list;$('pickt').textContent=ROM[g.gen]+' · '+nm(g);$('pick').setAttribute('aria-label',`${t.gen} ${g.gen}, ${nm(g)}`);$('sopen').setAttribute('aria-label',t.search);$('sclose').textContent=t.cancel;$('seldone').textContent=t.done;$('foot2').innerHTML=t.foot;$('bprev').setAttribute('aria-label',t.prev);$('bnext').setAttribute('aria-label',t.next);$('t0').textContent=t.stats;$('t1').textContent=t.evos;$('t2').textContent=t.forms;
+ $('openlist').textContent=t.list;$('pickt').textContent=g.gen?ROM[g.gen]+' · '+nm(g):t.all;$('pick').setAttribute('aria-label',g.gen?`${t.gen} ${g.gen}, ${nm(g)}`:t.all);$('games').hidden=!g.gen;$('sopen').setAttribute('aria-label',t.search);$('sclose').textContent=t.cancel;$('seldone').textContent=t.done;$('foot2').innerHTML=t.foot;$('bprev').setAttribute('aria-label',t.prev);$('bnext').setAttribute('aria-label',t.next);$('t0').textContent=t.stats;$('t1').textContent=t.evos;$('t2').textContent=t.forms;
  $('games').setAttribute('aria-label',t.game);$('games').replaceChildren(...GAMES.filter(x=>x.gen===g.gen).map(x=>el('button',{textContent:nm(x),'aria-pressed':String(x.id===g.id),onclick:()=>{closeSel();go({g:x.id,f:0})}})));$('closelist').textContent=t.close;$('q').placeholder=t.ph;$('q').setAttribute('aria-label',t.ph);
  $('prev').setAttribute('aria-label',t.prev);$('next').setAttribute('aria-label',t.next);label('cry',t.cry);label('share',t.share);
  $('lg').textContent=t.cat;$('lh').textContent=t.h;$('lw').textContent=t.w;$('hs').textContent=t.stats;$('he').textContent=t.evo;$('foot').innerHTML=t.foot}
@@ -268,52 +274,56 @@ function render(){const g=G(),key=st.g+st.l;if(key!==shown){shown=key;chrome();d
  const s=S(st.n),has=g.set.has(st.n);document.title=nm(s)+' · Bestiario tascabile';
  $('prev').disabled=$('bprev').disabled=!near(-1);$('next').disabled=$('bnext').disabled=!near(1);$('entry').hidden=!has;$('miss').hidden=has;if(!has)return missing(s,g);
  const fs=formsIn(g,st.n),nb=noBase(g,st.n);let p=fs.find(f=>f.id===st.f)||(nb&&fs[0])||s;st.f=p.id>10000&&!(nb&&p===fs[0])?p.id:0;
- const t=T(),shinyOK=g.gen>1,shiny=st.shiny&&shinyOK;
+ const t=T(),shinyOK=g.gen!==1,shiny=st.shiny&&shinyOK;
  $('nm').textContent=nm(p);$('no').textContent=pad(st.n);
- $('types').replaceChildren(...typesOf(p,g.gen).map(k=>el('span',{className:'type',textContent:D.T[k][st.l==='it'?0:1],style:'background:'+TC[k]})));
+ $('types').replaceChildren(...typesOf(p,era(g)).map(k=>el('span',{className:'type',textContent:D.T[k][st.l==='it'?0:1],style:'background:'+TC[k]})));
  label('shiny',shinyOK?t.shiny:t.noshiny);$('shiny').disabled=!shinyOK;$('shiny').setAttribute('aria-pressed',shiny);
  const opts=(nb?[]:[s]).concat(fs);$('p2').classList.toggle('empty',opts.length<2);$('t2').hidden=opts.length<2;$('forms').replaceChildren(...opts.map(o=>el('button',{textContent:o===s?t.base:nm(o),'aria-pressed':String(o.id===p.id),onclick:()=>go({f:o.id>10000?o.id:0},true)})));
  const num=(v,u)=>(v/10).toLocaleString(st.l,{minimumFractionDigits:1})+' '+u;$('hgt').textContent=num(p.h,'m');$('wgt').textContent=num(p.w,'kg');
- const ss=statsOf(p,g.gen);$('stats').replaceChildren(...ss.map(([k,v])=>el('tr',{},el('th',{scope:'row',textContent:k}),el('td',{className:'num',textContent:v}),el('td',{},el('div',{className:'bar'},el('i',{style:`width:${Math.min(100,v/2.55)}%`}))))));
+ const ss=statsOf(p,era(g));$('stats').replaceChildren(...ss.map(([k,v])=>el('tr',{},el('th',{scope:'row',textContent:k}),el('td',{className:'num',textContent:v}),el('td',{},el('div',{className:'bar'},el('i',{style:`width:${Math.min(100,v/2.55)}%`}))))));
  $('tot').replaceChildren(el('tr',{},el('th',{scope:'row',textContent:t.tot}),el('td',{className:'num',textContent:ss.reduce((a,b)=>a+b[1],0)}),el('td')));
  
  sprite(g,p,shiny);evolution(g);entryText(g,p)}
 function missing(s,g){const t=T(),same=GAMES.filter(x=>x.gen===g.gen&&x.set.has(st.n));$('mt').textContent=nm(s)+' '+pad(st.n);$('mp').textContent=(same.length?t.missgame(t.from(nm(g))):t.missgen(st.l==='it'?g.gen:ROM[g.gen]))+' '+t.also;
- const o=same.length?same:GAMES.filter(x=>x.set.has(st.n)).filter((x,i,a)=>a.findIndex(y=>y.gen===x.gen)===i);
+ const o=same.length?same:GAMES.filter(x=>x.gen&&x.set.has(st.n)).filter((x,i,a)=>a.findIndex(y=>y.gen===x.gen)===i);
  $('mg').replaceChildren(...o.map(x=>el('button',{textContent:same.length?nm(x):`${t.gen} ${ROM[x.gen]}`,onclick:()=>go({g:same.length?x.id:(game(DEF[x.gen]).set.has(st.n)?DEF[x.gen]:x.id)})})))}
 const near=d=>{const a=G().ids;return d>0?a.find(x=>x>st.n):a.findLast(x=>x<st.n)};
 let tab=0;
 function tabs(){const v=[0,1,2].filter(i=>!$('t'+i).hidden),k=v.includes(tab)?tab:0;for(let i=0;i<3;i++){const b=$('t'+i);b.setAttribute('aria-selected',String(i===k));b.tabIndex=i===k?0:-1;$('p'+i).classList.toggle('on',i===k)}}
 let curSprite='',fit=null;
 function sprite(g,p,shiny){const im=$('img'),bw=g.gen===5&&!matchMedia('(prefers-reduced-motion:reduce)').matches;
- const src=[...(bw?[spriteUrl(g,p.id,shiny,true)]:[]),spriteUrl(g,p.id,shiny),SPR+'other/home/'+(shiny?'shiny/':'')+p.id+'.png'];if(curSprite===src[0])return;curSprite=src[0];
- let k=0;im.style.visibility='hidden';im.alt=nm(p)+(shiny?' shiny':'');$('tag').hidden=true;im.style.imageRendering=g.gen<=5?'pixelated':'auto';
- fit=()=>{const w=im.naturalWidth,h=im.naturalHeight,P=im.parentNode;if(!w||!P.clientHeight)return;const small=matchMedia('(max-width:899px)').matches,H=small?P.clientHeight-12:288,W=small?Math.min(H*1.4,P.clientWidth-116):Math.min(288,P.clientWidth-(g.gen<=5?10:40)),m=small&&g.gen===1&&w===96?40:0;let z=Math.min(W/(w-m),H/(h-m));const d=small&&devicePixelRatio>=2?2:1;z=g.gen<=5?Math.max(1,Math.floor(z*d)/d):Math.min(z,2.5);if(bw&&k===0)z=Math.min(z,2);im.style.width=w*z+'px';im.style.height=h*z+'px'};
- im.onload=()=>{fit();im.style.visibility='visible';if(k===src.length-1){$('tag').textContent=T().home;$('tag').hidden=false}};
+ const src=!g.gen?[spriteUrl(g,p.id,shiny)]:[...(bw?[spriteUrl(g,p.id,shiny,true)]:[]),spriteUrl(g,p.id,shiny),SPR+'other/home/'+(shiny?'shiny/':'')+p.id+'.png'];if(curSprite===src[0])return;curSprite=src[0];
+ let k=0;im.style.visibility='hidden';im.alt=nm(p)+(shiny?' shiny':'');$('tag').hidden=true;im.style.imageRendering=pix(g)?'pixelated':'auto';
+ fit=()=>{const w=im.naturalWidth,h=im.naturalHeight,P=im.parentNode;if(!w||!P.clientHeight)return;const small=matchMedia('(max-width:899px)').matches,H=small?P.clientHeight-12:288,W=small?Math.min(H*1.4,P.clientWidth-116):Math.min(288,P.clientWidth-(pix(g)?10:40)),m=small&&g.gen===1&&w===96?40:0;let z=Math.min(W/(w-m),H/(h-m));const d=small&&devicePixelRatio>=2?2:1;z=pix(g)?Math.max(1,Math.floor(z*d)/d):Math.min(z,2.5);if(bw&&k===0)z=Math.min(z,2);im.style.width=w*z+'px';im.style.height=h*z+'px'};
+ im.onload=()=>{fit();im.style.visibility='visible';if(g.gen&&k===src.length-1){$('tag').textContent=T().home;$('tag').hidden=false}};
  im.onerror=()=>{if(++k<src.length)im.src=src[k];else{$('tag').textContent=T().noimg;$('tag').hidden=false;curSprite=''}};im.src=src[0]}
 function evolution(g){let r=st.n;while(S(r).from&&g.set.has(S(r).from))r=S(r).from;const stages=[[r]];for(;;){const nx=[];for(const a of stages.at(-1))for(const n of g.ids)if(D.S[n-1][2]===a)nx.push(n);if(!nx.length)break;stages.push(nx)}
  $('p1').classList.toggle('empty',stages.length<2);$('t1').hidden=stages.length<2;tabs();$('evo').replaceChildren(...stages.flatMap((a,i)=>{const d=el('div',{className:'st'},...a.map(n=>{const b=el('button',{onclick:()=>go({n,f:0})},el('img',{alt:'',src:thumb(g,n)}),nm(S(n)));if(n===st.n)b.setAttribute('aria-current','true');return b}));return i?[el('span',{'aria-hidden':'true',textContent:'→'}),d]:[d]}))}
 function species(n){if(!texts.has(n)){const p=fetch(API+n+'/').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>({t:j.flavor_text_entries.filter(e=>L[e.language.name]).map(e=>[e.version.name,e.language.name,e.flavor_text]),g:Object.fromEntries(j.genera.map(e=>[e.language.name,e.genus]))}));p.catch(()=>texts.delete(n));texts.set(n,p)}return texts.get(n)}
-async function entryText(g,p){const n=st.n,l=st.l,ok=()=>st.n===n&&st.g===g.id&&st.l===l;$('tnote').classList.toggle('base',p.id<10000||noBase(g,n));$('tnote').textContent=T().from(nm(g))+(p.id>10000?'. '+T().formnote:'');
+async function entryText(g,p){const n=st.n,l=st.l,ok=()=>st.n===n&&st.g===g.id&&st.l===l;const sg=g.gen?g:latest(n);$('tnote').classList.toggle('base',!!g.gen&&(p.id<10000||noBase(g,n)));$('tnote').textContent=(g.gen?'':T().last+' ')+T().from(nm(sg))+(p.id>10000?'. '+T().formnote:'');
  const wait=setTimeout(()=>{if(ok()){$('text').textContent=T().load;$('genus').textContent='–'}},120);
- try{const d=await species(n);clearTimeout(wait);if(!ok())return;const e=d.t.find(x=>x[0]===g.id&&x[1]===l);$('text').textContent=e?e[2].replace(/\u00ad\s*/g,'').replace(/-\n/g,'-').replace(/\s+/g,' ').trim():T().none;$('genus').textContent=d.g[l]||'–'}
+ try{const d=await species(n);clearTimeout(wait);if(!ok())return;const e=d.t.find(x=>x[0]===sg.id&&x[1]===l);$('text').textContent=e?e[2].replace(/\u00ad\s*/g,'').replace(/-\n/g,'-').replace(/\s+/g,' ').trim():T().none;$('genus').textContent=d.g[l]||'–'}
  catch(e){clearTimeout(wait);if(!ok())return;$('genus').textContent='–';$('text').replaceChildren(T().err+' ',el('button',{textContent:T().retry,onclick:()=>entryText(g,p)}))}}
 
 // --- ricerca
 const IDX=D.S.flatMap((x,i)=>[{n:i+1,f:0,it:x[0],en:x[1]},...(FORMS.get(i+1)||[]).map(f=>({n:i+1,f:f.id,it:f.it,en:f.en,vgs:f.vgs}))]);IDX.forEach(x=>{x.k=[norm(x.it),norm(x.en)]});
 let sug=[],sel=0;
 function find(){const raw=$('q').value.trim(),q=norm(raw.replace('#','')),g=G();if(!q){sug=[];return drawSug()}
- const inG=x=>g.set.has(x.n)&&(x.f?x.vgs.includes(g.vg):true);let r;
+ const inG=x=>g.set.has(x.n)&&(x.f&&g.gen?x.vgs.includes(g.vg):true);let r;
  if(/^\d+$/.test(q)){const v=+q;r=IDX.filter(x=>!x.f&&String(x.n).startsWith(String(v))).sort((a,b)=>(b.n===v)-(a.n===v)||a.n-b.n)}
  else r=IDX.map(x=>[x,Math.min(...x.k.map(k=>k===q?0:k.startsWith(q)?1:k.split(' ').some(w=>w.startsWith(q))?2:k.includes(q)?3:9))]).filter(x=>x[1]<9&&(!x[0].f||inG(x[0]))).sort((a,b)=>a[1]-b[1]||inG(b[0])-inG(a[0])||nm(a[0]).localeCompare(nm(b[0]))).map(x=>x[0]);
- sug=r.slice(0,12).map(x=>({...x,ok:inG(x)}));sel=0;drawSug(true)}
+ sug=r.slice(0,40).map(x=>({...x,ok:inG(x)}));sel=-1;drawSug(true);$('sug').scrollTop=0}
 function drawSug(open){const u=$('sug');u.hidden=!open;$('q').setAttribute('aria-expanded',!!open);if(!open){$('q').removeAttribute('aria-activedescendant');return}
  if(!sug.length){u.replaceChildren(el('li',{textContent:T().nf}));return}
- u.replaceChildren(...sug.map((x,i)=>el('li',{id:'o'+i,role:'option','aria-selected':String(i===sel),className:x.ok?'':'no',onpointerdown:e=>e.preventDefault(),onclick:()=>pick(i)},el('span',{className:'num',textContent:pad(x.n)}),el('span',{textContent:nm(x)}),...(x.ok?[]:[el('small',{textContent:T().out})]))));
- $('q').setAttribute('aria-activedescendant','o'+sel);u.children[sel].scrollIntoView({block:'nearest'})}
+ u.replaceChildren(...sug.map((x,i)=>el('li',{id:'o'+i,role:'option','aria-selected':String(i===sel),className:x.ok?'':'no',onclick:()=>pick(i)},el('span',{className:'num',textContent:pad(x.n)}),el('span',{textContent:nm(x)}),...(x.ok?[]:[el('small',{textContent:T().out})]))));
+ if(sel<0){$('q').removeAttribute('aria-activedescendant');return}$('q').setAttribute('aria-activedescendant','o'+sel);u.children[sel].scrollIntoView({block:'nearest'})}
 function pick(i){const x=sug[i];if(!x)return;closeSearch();$('q').blur();go({n:x.n,f:x.f})}
-$('q').oninput=find;$('q').onfocus=()=>{if($('q').value)find()};$('q').onblur=()=>drawSug();
-$('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pick(sel)}else if(e.key==='Escape')closeSearch();else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&sug.length){e.preventDefault();sel=(sel+(e.key==='ArrowDown'?1:-1)+sug.length)%sug.length;drawSug(true)}};
+$('q').oninput=find;$('q').onfocus=()=>{if($('q').value)find()};// niente chiusura su blur: su iPhone il tocco toglie il fuoco al campo prima del clic e la lista spariva sotto il dito
+const SB=document.querySelector('.search');$('sug').onmousedown=e=>e.preventDefault();
+$('q').onblur=e=>{if(e.relatedTarget&&!SB.contains(e.relatedTarget))drawSug()};
+document.addEventListener('pointerdown',e=>{if(!SB.contains(e.target))drawSug()});
+if(window.visualViewport){const f=()=>document.documentElement.style.setProperty('--vv',visualViewport.height+'px');visualViewport.addEventListener('resize',f);f()}
+$('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();pick(Math.max(sel,0))}else if(e.key==='Escape')closeSearch();else if((e.key==='ArrowDown'||e.key==='ArrowUp')&&sug.length){e.preventDefault();sel=e.key==='ArrowDown'?(sel+1)%sug.length:(sel<=0?sug.length:sel)-1;drawSug(true)}};
 
 // --- comandi
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>go({l:b.dataset.l},true));
@@ -338,7 +348,7 @@ $('bprev').onclick=()=>step(-1);$('bnext').onclick=()=>step(1);
  z.addEventListener('touchend',()=>{if(x0===null)return;const d=dx;off();if(Math.abs(d)>45)step(d<0?1:-1)});z.addEventListener('touchcancel',off)}
 $('openlist').onclick=()=>{document.body.classList.add('lista');inert(true,'col','bar','head');markList();$('closelist').focus()};
 function closeList(){if(document.body.classList.contains('lista')){document.body.classList.remove('lista');inert(false,'col','bar','head');$('openlist').focus({preventScroll:true})}}$('closelist').onclick=closeList;
-$('cry').onclick=()=>{const g=G(),fs=formsIn(g,st.n),id=st.f||(noBase(g,st.n)&&fs[0]?.id)||st.n;audio?.pause();const u=[...(g.gen<=5?[CRY+'legacy/'+id+'.ogg']:[]),CRY+'latest/'+id+'.ogg'];let k=0;audio=new Audio(u[0]);audio.volume=.5;const a=audio,fail=()=>{if(a!==audio)return;if(++k<u.length){a.src=u[k];a.play().catch(()=>{})}else toast(T().nocry)};a.onerror=fail;a.play().catch(()=>{})};
+$('cry').onclick=()=>{const g=G(),fs=formsIn(g,st.n),id=st.f||(noBase(g,st.n)&&fs[0]?.id)||st.n;audio?.pause();const u=[...(pix(g)?[CRY+'legacy/'+id+'.ogg']:[]),CRY+'latest/'+id+'.ogg'];let k=0;audio=new Audio(u[0]);audio.volume=.5;const a=audio,fail=()=>{if(a!==audio)return;if(++k<u.length){a.src=u[k];a.play().catch(()=>{})}else toast(T().nocry)};a.onerror=fail;a.play().catch(()=>{})};
 let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,3000)}
 $('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast(T().copied)}catch(e){toast(T().nolink)}};
 addEventListener('popstate',()=>{fromHash();render()});
