@@ -213,6 +213,22 @@ footer{color:var(--mute);font-size:14px;padding:0 16px 28px}footer a{color:inher
 .par{list-style:none;margin:0;padding:0}.par li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;font-size:18px}.par b{min-width:7em}.par .pip{margin-left:auto;color:var(--p);letter-spacing:3px}
 @media(prefers-color-scheme:dark){#play{--p:#2f7d52}.par .pip{color:#7cc79c}}
 @media(max-width:899px){#gtop{display:none}.dock #gioca{flex:1.3;font-size:16px;font-weight:700}.dock #openlist{flex:1.3!important}}
+.riga{display:flex;align-items:center;gap:12px}.riga .cosa{flex:1}
+.cuori{flex:none;font:26px/1 system-ui,sans-serif;letter-spacing:2px;white-space:nowrap}.cuori i{font-style:normal;color:#d3312a;display:inline-block}.cuori .perso{color:var(--line)}
+.cuori .ora{animation:perdi .5s ease-out}@keyframes perdi{0%{color:#d3312a;transform:scale(1.7)}100%{transform:scale(1)}}
+.msg,.esito{min-height:66px}
+.esito{border-radius:8px;padding:8px 14px;color:#fff;display:flex;flex-direction:column;justify-content:center;line-height:1.3}
+.esito b{font-size:22px}.esito.no{background:#b3261e;animation:entra .25s ease-out}.esito.ok{background:var(--p)}
+@keyframes entra{from{transform:scale(.94)}}
+.scossa{animation:scossa .4s}.scossa .op:not(.via){animation:rosso 1.1s}
+@keyframes scossa{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes rosso{0%,50%{border-color:#d3312a}}
+.ph.allarme{background:#b3261e}
+.rev.fuga{height:clamp(110px,20dvh,180px)}.ombra{filter:grayscale(1);opacity:0;animation:ombra .4s 1.5s forwards}@keyframes ombra{to{opacity:.16}}
+.corre{animation:corre 1.6s .3s ease-in forwards}@keyframes corre{0%{transform:translate(-50%,-50%)}15%{transform:translate(-50%,-68%)}30%{transform:translate(-50%,-50%)}42%{transform:translate(-62%,-50%)}100%{transform:translate(420%,-50%)}}
+.fila{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.scap{background:#efdcd8;border:2px dashed #b3261e}.scap img{filter:grayscale(1);opacity:.45;top:42%}.scap span{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:12.5px;font-weight:700;color:#8f1d17}
+@media(prefers-reduced-motion:reduce){.corre{display:none}.ombra{opacity:.3}}
 </style></head><body>
 <header id="head"><div class="wrap">
  <div class="top"><h1 class="px">Bestiario tascabile</h1><button id="pick" class="px" aria-haspopup="dialog"><span id="pickt"></span><svg viewBox="0 0 12 8" width="14" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="sopen"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L21 21" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button><button id="gtop">Gioca</button><div class="lang" role="group" aria-label="Lingua / Language"><button data-l="it">IT</button><button data-l="en">EN</button></div></div>
@@ -470,7 +486,7 @@ function giro(t,liv,ripasso=[]){let best=null,bs=-1e9;
  return best||(liv<3?giro(t,liv+1,ripasso):null)}
 
 // --- progressi, solo su questo dispositivo
-const ZERO=()=>({trovati:[],par:{},liv:1,fila:0,fuga:[],giri:0,sbagli:0});let P=ZERO();
+const ZERO=()=>({trovati:[],par:{},liv:1,fila:0,fuga:[],giri:0,sbagli:0,strane:{}});let P=ZERO();
 try{const x=JSON.parse(localStorage.tracce||'null');if(x&&Array.isArray(x.trovati))P=Object.assign(ZERO(),x)}catch(e){}
 const salva=()=>{try{localStorage.tracce=JSON.stringify(P)}catch(e){}};
 const spr1=n=>SPR+'versions/generation-iii/firered-leafgreen/'+n+'.png',ZN=Object.keys(ZONA).map(Number);
@@ -482,44 +498,54 @@ let R=null;
 function quadro(titolo,...k){$('play').replaceChildren(el('div',{className:'ph'},el('h2',{className:'px',textContent:titolo}),el('button',{textContent:titolo==='Sulle tracce'?'Pokédex':'Indietro',onclick:titolo==='Sulle tracce'?esci:casa})),el('div',{className:'pb'},...k));$('play').scrollTop=0}
 function casa(){R=null;const n=P.trovati.length,fine=n===ZN.length;
  quadro('Sulle tracce',el('p',{textContent:fine?'Zona 1 completata: li hai trovati tutti e 12!':n?`Zona 1: ${n} trovati su 12.`:'12 Pokémon si sono nascosti. Leggi le frasi in inglese e trovali.'}),
-  el('div',{className:'zona'},...ZN.map(i=>{const si=P.trovati.includes(i);return el(si?'button':'div',{className:'cas'+(si?'':' om'),...(si?{onclick:()=>vedi(i),'aria-label':S(i).en}:{})},...(si?[immagine(i,'')]:[el('span',{className:'px',textContent:'?',style:'position:absolute;inset:0;display:grid;place-items:center;font-size:40px;color:#7d917a'})]))})),
+  el('div',{className:'zona'},...ZN.map(i=>{const si=P.trovati.includes(i),fu=!si&&P.fuga.includes(i);if(fu)return el('div',{className:'cas scap'},immagine(i,S(i).en+', scappato'),el('span',{textContent:'scappato'}));return el(si?'button':'div',{className:'cas'+(si?'':' om'),...(si?{onclick:()=>vedi(i),'aria-label':S(i).en}:{})},...(si?[immagine(i,'')]:[el('span',{className:'px',textContent:'?',style:'position:absolute;inset:0;display:grid;place-items:center;font-size:40px;color:#7d917a'})]))})),
   el('button',{className:'big',textContent:fine?'Gioca ancora':n?'Continua a cercare':'Comincia',onclick:nuovo}),
   el('button',{className:'sec',textContent:'Le mie parole'+(Object.keys(P.par).length?` (${Object.keys(P.par).length})`:''),onclick:mieParole}),
   el('p',{className:'it',textContent:fine?'Le prossime zone non ci sono ancora.':'Se una parola non la sai, toccala.'}))}
 function scegli(){let a=ZN.filter(i=>!P.trovati.includes(i));if(!a.length)return mescola(ZN)[0];if(!P.giri&&a.includes(1))return 1;
  let b=a.filter(i=>i!==FINALE);if(!b.length)return a[0];const c=b.filter(i=>!P.fuga.includes(i));return mescola(c.length?c:b.slice().sort((x,y)=>P.fuga.indexOf(x)-P.fuga.indexOf(y)).slice(0,1))[0]}
-function nuovo(){const t=scegli();R={...giro(t,P.liv,ripasso()),k:0,via:new Set,sel:new Set,err:0,aiuti:0,sb:0,sol:false,tocchi:new Set,msg:'',qui:-1,wd:''};round()}
+function nuovo(){const t=scegli();R={...giro(t,P.liv,ripasso()),k:0,via:new Set,sel:new Set,err:0,cuori:3,sb:0,tipo:'',tocchi:new Set,msg:'',qui:-1,wd:''};round()}
 function frase(ind,i){const f=el('div',{className:'fr',lang:'en'});ind.en.split(/([A-Za-z’]+)/).forEach(p=>{const w=p.toLowerCase();if(!VOC[w])return f.append(p);f.append(el('button',{className:'w'+(R.wd===i+w?' on':''),textContent:p,onclick:()=>{R.wd=R.wd===i+w?'':i+w;R.tocchi.add(w);if(!FACILI.has(w)&&P.par[w]!==0){P.par[w]=0;salva()}if(R.wd)dici(w);round()}}))});
  const w=R.wd.startsWith(String(i))?R.wd.slice(String(i).length):'';if(w)f.append(el('small',{lang:'it',textContent:w+' = '+VOC[w]}));if(R.qui===i)f.append(el('small',{lang:'it',textContent:ind.it}));return f}
 function indizi(da,a,tutte){return el('ol',{className:'ind'},...R.ind.slice(da,a).map((x,j)=>{const i=da+j;const s=el('button',{className:'sp','aria-label':'Ascolta',onclick:()=>dici(x.en)});s.innerHTML=ALT;if(!window.speechSynthesis)s.hidden=true;const f=frase(x,i);if(tutte)f.append(el('small',{lang:'it',textContent:x.it}));return el('li',{className:R.qui===i?'qui':''},f,s)}))}
-function round(){const x=R.ind[R.k];
- quadro(R.t===FINALE&&!P.trovati.includes(FINALE)?'L’ultimo!':'Chi è?',
-  el('p',{className:'cosa'},'Tocca ',el('b',{textContent:'tutti'}),' quelli per cui la frase è vera.'),
-  indizi(R.k,R.k+1),
-  el('div',{className:'ops'},...R.op.map(n=>{const via=R.via.has(n),x1=R.sel.has(n);return el('button',{className:'op'+(via?' via':x1?' si':''),disabled:via||R.sol,'aria-pressed':String(x1),'aria-label':via?'Escluso':S(n).en,onclick:()=>{x1?R.sel.delete(n):R.sel.add(n);R.wd='';round()}},...(via?[]:[immagine(n,'')]))})),
-  el('p',{className:'msg',role:'status',textContent:R.msg||(R.k===0&&P.giri===0?'Gli altri se ne vanno. Alla fine ne resta uno solo: è lui!':'')}),
-  el('button',{className:'big',textContent:R.sol?'Ho capito':R.sel.size?`Controlla (${R.sel.size})`:'Controlla',disabled:!R.sol&&!R.sel.size,onclick:R.sol?avanza:controlla}));
- $('play').scrollTop=0}
+const VITE=3,cuori=()=>{const e=el('span',{className:'cuori',role:'img','aria-label':`Cuori: ${R.cuori} su ${VITE}`});for(let i=0;i<VITE;i++)e.append(el('i',{className:i<R.cuori?'':'perso'+(i===R.cuori&&R.tipo==='no'?' ora':''),textContent:'\u2665\uFE0E'}));return e};
 const giusti=()=>R.op.filter(n=>!R.via.has(n)&&!R.ind[R.k].via.includes(n));
-function controlla(){const x=R.ind[R.k],ok=giusti(),troppi=[...R.sel].filter(n=>!ok.includes(n)).length,mancano=ok.filter(n=>!R.sel.has(n)).length;R.wd='';
- if(!troppi&&!mancano){if(!R.err)for(const w of new Set(parole(x.en)))if(w in P.par&&!R.tocchi.has(w))P.par[w]=Math.min(2,P.par[w]+1);return avanza()}
- P.sbagli++;R.sb++;R.err++;
- if(R.err<2)R.msg=(troppi&&mancano?'Quasi! Qualcuno non c’entra e qualcuno manca.':troppi?(troppi>1?`Ce ne sono ${troppi} per cui la frase non è vera.`:'Ce n’è uno per cui la frase non è vera.'):(mancano>1?`Giusto fin qui, ma ne mancano ancora ${mancano}.`:'Giusto fin qui, ma ne manca ancora uno.'))+' Rileggi e riprova.';
- else{R.aiuti++;R.sol=true;R.qui=R.k;R.sel=new Set(ok);R.msg='Ecco quelli giusti. Guarda la traduzione, poi andiamo avanti.'}
- salva();round()}
-function avanza(){const da=R.sol?'Ne restano ':'Giusto: ne restano ';R.ind[R.k].via.forEach(n=>R.via.add(n));R.sel=new Set;R.err=0;R.sol=false;R.qui=-1;R.wd='';R.tocchi=new Set;R.k++;
- if(R.k===R.ind.length)return fineGiro();R.msg=da+(R.op.length-R.via.size)+'. Nuova frase!';round()}
-function fineGiro(){const t=R.t,s=S(t),preso=R.aiuti<2;P.giri++;P.fuga=P.fuga.filter(x=>x!==t);
+function round(){const no=R.tipo==='no';
+ quadro(R.t===FINALE&&!P.trovati.includes(FINALE)?'L’ultimo!':'Chi è?',
+  el('div',{className:'riga'},el('p',{className:'cosa'},'Tocca ',el('b',{textContent:'tutti'}),' quelli per cui la frase è vera.'),cuori()),
+  indizi(R.k,R.k+1),
+  el('div',{className:'ops'+(no?' scossa':'')},...R.op.map(n=>{const via=R.via.has(n),x1=R.sel.has(n);return el('button',{className:'op'+(via?' via':x1?' si':''),disabled:via,'aria-pressed':String(x1),'aria-label':via?'Escluso':S(n).en,onclick:()=>{x1?R.sel.delete(n):R.sel.add(n);R.wd='';R.tipo=R.msg='';round()}},...(via?[]:[immagine(n,'')]))})),
+  R.msg?el('div',{className:'esito '+R.tipo,role:'alert'},el('b',{textContent:R.msg[0]}),el('span',{textContent:R.msg[1]})):el('p',{className:'msg',textContent:R.k===0&&P.giri===0&&!R.sb?'Gli altri se ne vanno. Alla fine ne resta uno solo: è lui! Hai tre cuori: se li perdi, scappa.':''}),
+  el('button',{className:'big',textContent:'Controlla',disabled:!R.sel.size,onclick:controlla}))}
+function controlla(){const x=R.ind[R.k],ok=giusti(),bene=ok.length===R.sel.size&&ok.every(n=>R.sel.has(n));R.wd='';
+ if(bene){if(!R.err)for(const w of new Set(parole(x.en)))if(w in P.par&&!R.tocchi.has(w))P.par[w]=Math.min(2,P.par[w]+1);salva();return avanza()}
+ // se sbaglia anche con la traduzione davanti, il problema non è l'inglese: lo segno per chi lo segue
+ if(R.qui===R.k)P.strane[x.en]=(P.strane[x.en]||0)+1;
+ P.sbagli++;R.sb++;R.err++;R.cuori--;R.sel=new Set;R.tipo='no';navigator.vibrate?.(120);salva();
+ if(!R.cuori)return scappa(ok);
+ if(R.err>1)R.qui=R.k;
+ R.msg=['No, riprova!',R.err>1?'Ora sotto la frase c’è la traduzione.':'Qualcosa non va: rileggi la frase.'];round()}
+function avanza(){R.ind[R.k].via.forEach(n=>R.via.add(n));R.sel=new Set;R.err=0;R.qui=-1;R.wd='';R.tocchi=new Set;R.k++;
+ if(R.k===R.ind.length)return preso();R.tipo='ok';R.msg=['Giusto!',`Ne restano ${R.op.length-R.via.size}. Ecco una nuova frase.`];round()}
+function preso(){const t=R.t,s=S(t);P.giri++;P.fuga=P.fuga.filter(x=>x!==t);
  if(!R.sb){if(++P.fila>=2){P.liv=Math.min(3,P.liv+1);P.fila=0}}else P.fila=0;
- if(!preso){P.fuga.push(t);P.liv=Math.max(1,P.liv-1);salva();return quadro('Si è nascosto!',el('p',{textContent:'Queste frasi erano difficili. Tornerà più tardi con altre. Intanto ecco cosa volevano dire:'}),indizi(0,R.ind.length,true),el('button',{className:'big',textContent:'Cerca un altro',onclick:nuovo}))}
  const nuovoT=!P.trovati.includes(t);if(nuovoT)P.trovati.push(t);salva();const fine=nuovoT&&P.trovati.length===ZN.length;
  quadro('You found it!',el('div',{className:'rev'},immagine(t,s.en)),el('h2',{className:'px',textContent:s.en}),indizi(0,R.ind.length,true),
   el('div',{className:'due'},el('button',{className:'sec',textContent:'Vedi la scheda',onclick:()=>vedi(t)}),el('button',{className:'big',textContent:fine?'Zona completata!':'Avanti',onclick:fine?casa:nuovo})))}
+function scappa(ok){const t=R.t,s=S(t),gia=P.trovati.includes(t),k=R.k;P.giri++;P.fila=0;P.liv=Math.max(1,P.liv-1);P.fuga=P.fuga.filter(x=>x!==t);if(!gia)P.fuga.push(t);salva();R.qui=-1;
+ const corre=immagine(t,'');corre.className='corre';const ombra=immagine(t,'');ombra.className='ombra';
+ quadro('È scappato!',el('div',{className:'rev fuga'},ombra,corre),
+  el('div',{className:'esito no',role:'alert'},el('b',{textContent:s.en+' è scappato!'}),el('span',{textContent:'Hai finito i tre cuori.'})),
+  el('p',{textContent:gia?'Niente paura: nella tua collezione c’è già.':'Non l’hai perso: tornerà più tardi, con frasi nuove.'}),
+  el('p',{textContent:'La frase era questa, e i Pokémon giusti erano:'}),indizi(k,k+1,true),
+  el('div',{className:'fila'},...ok.map(n=>el('div',{className:'cas'},immagine(n,S(n).en)))),
+  el('button',{className:'big',textContent:'Cerca un altro',onclick:nuovo}));
+ $('play').querySelector('.ph').classList.add('allarme')}
 function mieParole(){const k=Object.keys(P.par).sort((a,b)=>P.par[a]-P.par[b]||a.localeCompare(b));let sicuro=false;
  const z=el('button',{className:'sec',textContent:'Ricomincia da capo',onclick:()=>{if(!sicuro){sicuro=true;z.textContent='Sicuro? Tocca ancora per cancellare tutto';return}P=ZERO();salva();casa()}});
  quadro('Le mie parole',el('p',{textContent:k.length?'Le parole che hai toccato. Quando le ritrovi e le capisci da solo, si riempiono.':'Qui arrivano le parole che tocchi negli indizi.'}),
   el('ul',{className:'par'},...k.map(w=>{const s=el('button',{className:'sp','aria-label':'Ascolta '+w,onclick:()=>dici(w)});s.innerHTML=ALT;return el('li',{},s,el('b',{lang:'en',textContent:w}),el('span',{textContent:VOC[w]}),el('span',{className:'pip','aria-label':P.par[w]+' su 2',textContent:'●'.repeat(P.par[w])+'○'.repeat(2-P.par[w])}))})),
-  el('p',{className:'it',textContent:`Per chi lo segue: ${P.giri} giri, ${P.trovati.length} trovati, ${P.sbagli} risposte sbagliate, indizi di livello ${P.liv} su 3.`}),z)}
+  el('p',{className:'it',textContent:`Per chi lo segue: ${P.giri} giri, ${P.trovati.length} trovati, ${P.sbagli} risposte sbagliate, indizi di livello ${P.liv} su 3.`}),...(Object.keys(P.strane).length?[el('p',{className:'it',textContent:'Frasi sbagliate anche con la traduzione (forse il problema non è l’inglese): '+Object.keys(P.strane).slice(-6).join(' ')})]:[]),z)}
 const FUORI=['head','col','aside','bar','foot'];
 function entra(push){if(!$('play').hidden)return;closeSel();closeList();closeSearch();zitto();$('play').hidden=false;inert(true,...FUORI);document.documentElement.style.overflow='hidden';if(push)history.pushState(null,'','#gioco');casa()}
 function chiudi(){if($('play').hidden)return;window.speechSynthesis?.cancel();$('play').hidden=true;$('play').replaceChildren();inert(false,...FUORI);document.documentElement.style.overflow=''}
