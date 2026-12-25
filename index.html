@@ -186,15 +186,17 @@ footer{color:var(--mute);font-size:14px;padding:0 16px 28px}footer a{color:inher
 .zona{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .cas{aspect-ratio:1;border-radius:8px;background:#dfe9dc;overflow:hidden;position:relative;border:0;padding:0;min-width:0}
 .cas img,.op img,.rev img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated;pointer-events:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-.cas img{width:125%}
-.om img{filter:brightness(0) opacity(.82)}
+.cas img{width:86%}
 .big{min-height:54px;border:0;border-radius:8px;background:var(--p);color:#fff;font-weight:700;font-size:18px;padding:0 18px}
 .sec{min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 16px}
 .due{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ops{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
-.op{height:clamp(104px,19dvh,170px);border:3px solid transparent;border-radius:10px;background:#dfe9dc;position:relative;overflow:hidden;padding:0}
-.op img{height:min(171%,240px)}
-.op.no{opacity:.28}.op.si{border-color:var(--p);background:#f3f8ef}.op.si img{filter:none}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:none}
+.op{height:clamp(96px,17dvh,160px);border:3px solid transparent;border-radius:10px;background:#dfe9dc;position:relative;overflow:hidden;padding:0;min-width:0}
+.op img{height:min(100%,128px)}
+.op.no{border-color:#c4391a}.op.no img{opacity:.3}
+.op.no::after{content:"";position:absolute;inset:14%;background:linear-gradient(45deg,transparent calc(50% - 3px),#c4391a calc(50% - 3px) calc(50% + 3px),transparent calc(50% + 3px)),linear-gradient(-45deg,transparent calc(50% - 3px),#c4391a calc(50% - 3px) calc(50% + 3px),transparent calc(50% + 3px))}
+.op.via{background:none;border:2px dashed var(--line);cursor:default}
+.big:disabled{background:none;color:var(--mute);border:1px solid var(--line);cursor:default}.cosa{font-size:17px}
 .ind{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .ind li{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--p);border-radius:8px;padding:6px 6px 6px 12px}
 .ind li.qui{border-color:#c4511a}
@@ -203,8 +205,8 @@ footer{color:var(--mute);font-size:14px;padding:0 16px 28px}footer a{color:inher
 .w.on{background:var(--p);color:#fff;border-bottom-color:transparent;border-radius:4px;padding:2px 4px}
 .fr small,.it{display:block;color:var(--mute);font-size:15px;line-height:1.35}
 .sp{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;display:grid;place-items:center}
-.msg{min-height:3em;font-size:16px}
-.rev{height:clamp(150px,30dvh,250px);background:#dfe9dc;border-radius:10px;position:relative;overflow:hidden}.rev img{height:171%}
+.msg{min-height:2.8em;font-size:16px}
+.rev{height:clamp(150px,30dvh,250px);background:#dfe9dc;border-radius:10px;position:relative;overflow:hidden}.rev img{height:92%}
 .par{list-style:none;margin:0;padding:0}.par li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;font-size:18px}.par b{min-width:7em}.par .pip{margin-left:auto;color:var(--p);letter-spacing:3px}
 @media(prefers-color-scheme:dark){#play{--p:#2f7d52}.par .pip{color:#7cc79c}}
 @media(max-width:899px){#gtop{display:none}.dock #gioca{flex:1.3;font-size:16px;font-weight:700}.dock #openlist{flex:1.3!important}}
@@ -390,42 +392,42 @@ addEventListener('popstate',()=>{if(location.hash==='#gioco')return entra();chiu
 new ResizeObserver(()=>{dither();fit&&fit()}).observe($('dither'));
 
 // ===== Sulle tracce =====
-// Zona di prova: 12 da trovare, ognuno con rivali che gli somigliano.
+// Sei candidati, una frase alla volta: si tolgono quelli che non corrispondono, finché ne resta uno.
 const ZONA={1:[3,43,69,70],4:[5,6,126,77,58],7:[8,9,54,60,98],25:[26,125,135,100],12:[15,49,10,13,41],37:[58,77,38,136],39:[40,35,113,52,108],54:[55,7,60,79,129],104:[105,27,50,74,95],133:[52,19,37,53,135],143:[95,130,115,74],149:[148,147,6,130,142]},FINALE=149;
 // y: vero; m: discutibile (mai usato per decidere); per tutti gli altri è falso.
 // Frasi: [livello, inglese, italiano]; p affermativa, n negativa.
 const TAG={
 blu:{y:[7,8,9,55,60,130,147,148,43,41],m:[1,2,3,143,12,135],p:[[1,'It is blue.','È blu.'],[3,'Its body is blue, like the sea.','Il suo corpo è blu, come il mare.']],n:[[2,'It isn’t blue.','Non è blu.']]},
-rosa:{y:[35,39,40,79,108,113],m:[],p:[[1,'It is pink.','È rosa.']],n:[[2,'It isn’t pink.','Non è rosa.']]},
-giallo:{y:[25,54,125,135,15],m:[26,27,69,70,13,126,52,53,1,2,3,98,129,6,38],p:[[1,'It is yellow.','È giallo.'],[3,'It is yellow, like the sun.','È giallo, come il sole.']],n:[]},
-arancione:{y:[4,6,58],m:[126,77,37,136,149,26,129,115],p:[[1,'It is orange.','È arancione.'],[3,'It is orange, like a pumpkin.','È arancione, come una zucca.']],n:[]},
-marrone:{y:[133,50,115,16],m:[27,104,105,26,58,149,53,74,98,143,37,136,52,19,126,69,108,77,95,38],p:[[1,'It is brown.','È marrone.']],n:[]},
+rosa:{y:[35,39,40,79,108,113],m:[3],p:[[1,'It is pink.','È rosa.']],n:[[2,'It isn’t pink.','Non è rosa.']]},
+giallo:{y:[25,54,125,135,15],m:[26,27,69,70,13,126,52,53,1,2,3,98,129,6,38,77,10],p:[[1,'It is yellow.','È giallo.'],[3,'It is yellow, like the sun.','È giallo, come il sole.']],n:[]},
+arancione:{y:[4,6,58],m:[126,77,37,136,149,26,129,115,98,13,27,5],p:[[1,'It is orange.','È arancione.'],[3,'It is orange, like a pumpkin.','È arancione, come una zucca.']],n:[]},
+marrone:{y:[133,50,115,16],m:[27,104,105,26,58,149,53,74,98,143,37,136,52,19,126,69,108,77,95,38,13,70],p:[[1,'It is brown.','È marrone.']],n:[]},
 coda:{y:[4,5,6,7,8,9,19,25,26,27,35,37,38,52,53,54,55,58,60,77,79,104,105,108,115,125,126,133,135,136,142,147,149],m:[95,129,130,16,1,2,3,113,40,143,10,13,15,41,148,39],p:[[1,'It has a tail.','Ha la coda.']],n:[[2,'It doesn’t have a tail.','Non ha la coda.']]},
-ali:{y:[6,12,15,16,41,49,142,149],m:[148],p:[[1,'It has wings.','Ha le ali.'],[2,'It can fly.','Sa volare.'],[3,'You can see it in the sky, because it has wings.','Puoi vederlo nel cielo, perché ha le ali.']],n:[[1,'It has no wings.','Non ha ali.'],[2,'It doesn’t have wings.','Non ha le ali.']]},
+ali:{y:[6,12,15,16,41,49,142,149],m:[148,130,147],p:[[1,'It has wings.','Ha le ali.'],[2,'It can fly.','Sa volare.'],[3,'You can see it in the sky, because it has wings.','Puoi vederlo nel cielo, perché ha le ali.']],n:[[1,'It has no wings.','Non ha ali.'],[2,'It doesn’t have wings.','Non ha le ali.']]},
 pianta:{y:[1,2,3],m:[],p:[[1,'It has a plant on its back.','Ha una pianta sulla schiena.']],n:[[2,'There is no plant on its back.','Non c’è nessuna pianta sulla sua schiena.']]},
-fiore:{y:[3],m:[2,43,69,70],p:[[1,'It has a big flower.','Ha un grande fiore.']],n:[[1,'It has no flower.','Non ha un fiore.'],[2,'It doesn’t have a flower.','Non ha un fiore.']]},
-guscio:{y:[7,8,9],m:[98,95,74],p:[[1,'It has a shell.','Ha un guscio.'],[3,'When it is scared, it hides in its shell.','Quando ha paura, si nasconde nel guscio.']],n:[[2,'It doesn’t have a shell.','Non ha un guscio.']]},
+fiore:{y:[3],m:[2,43,69,70,1],p:[[1,'It has a big flower.','Ha un grande fiore.']],n:[[1,'It has no flower.','Non ha un fiore.'],[2,'It doesn’t have a flower.','Non ha un fiore.']]},
+guscio:{y:[7,8,9],m:[98,95,74,27,113,104,105],p:[[1,'It has a shell.','Ha un guscio.'],[3,'When it is scared, it hides in its shell.','Quando ha paura, si nasconde nel guscio.']],n:[[2,'It doesn’t have a shell.','Non ha un guscio.']]},
 cannoni:{y:[9],m:[],p:[[2,'It has two cannons on its shell.','Ha due cannoni sul guscio.']],n:[[2,'It doesn’t have any cannons.','Non ha cannoni.']]},
 fiamma:{y:[4,5,6,126],m:[77,136],p:[[1,'It has fire on its tail.','Ha il fuoco sulla coda.'],[3,'Be careful! The fire on its tail is very hot.','Attento! Il fuoco sulla sua coda è molto caldo.']],n:[[2,'There is no fire on its tail.','Non c’è fuoco sulla sua coda.']]},
-quattro:{y:[1,2,3,19,37,38,53,58,77,79,133,135,136],m:[52,27,25,26,50,98,10,13,115],p:[[1,'It has four legs.','Ha quattro zampe.'],[2,'It walks on four legs.','Cammina su quattro zampe.']],n:[[2,'It doesn’t walk on four legs.','Non cammina su quattro zampe.']]},
-nozampe:{y:[95,100,129,130,147,148,74],m:[70,50,10,13,39,113],p:[[1,'It has no legs.','Non ha gambe.']],n:[[1,'It has legs.','Ha le gambe.'],[3,'It has legs, so it can walk.','Ha le gambe, quindi può camminare.']]},
+quattro:{y:[1,2,3,19,37,38,53,58,77,79,133,135,136],m:[52,27,25,26,50,98,10,13,115,15,95],p:[[1,'It has four legs.','Ha quattro zampe.'],[2,'It walks on four legs.','Cammina su quattro zampe.']],n:[[2,'It doesn’t walk on four legs.','Non cammina su quattro zampe.']]},
+nozampe:{y:[95,100,129,130,147,148,74],m:[70,50,10,13,39,113,41],p:[[1,'It has no legs.','Non ha gambe.']],n:[[1,'It has legs.','Ha le gambe.'],[3,'It has legs, so it can walk.','Ha le gambe, quindi può camminare.']]},
 seicode:{y:[37],m:[],p:[[1,'It has six tails.','Ha sei code.'],[3,'Count its tails: there are six!','Conta le sue code: sono sei!']],n:[[2,'It doesn’t have six tails.','Non ha sei code.']]},
 nove:{y:[38],m:[],p:[[1,'It has nine tails.','Ha nove code.']],n:[[2,'It doesn’t have nine tails.','Non ha nove code.']]},
 osso:{y:[104,105],m:[],p:[[1,'It has a bone in its hand.','Ha un osso in mano.']],n:[[2,'It doesn’t have a bone.','Non ha un osso.']]},
 testa:{y:[54],m:[55],p:[[1,'It has a headache.','Ha mal di testa.'],[3,'It always has a headache, poor thing!','Ha sempre mal di testa, poverino!']],n:[]},
-sonno:{y:[143],m:[39,40,79,43,113],p:[[1,'It sleeps all day.','Dorme tutto il giorno.'],[3,'It only wakes up to eat, then it sleeps again.','Si sveglia solo per mangiare, poi dorme di nuovo.']],n:[]},
-canta:{y:[39],m:[40],p:[[1,'It loves to sing.','Ama cantare.'],[3,'When it sings, everybody falls asleep.','Quando canta, tutti si addormentano.']],n:[]},
-tondo:{y:[39,100,60],m:[70,113,35,40,143,74,43,1,108,2,3],p:[[1,'It is round.','È rotondo.'],[2,'It is round, like a ball.','È rotondo, come una palla.']],n:[[2,'It isn’t round.','Non è rotondo.']]},
+sonno:{y:[143],m:[39,40,79,43,113,52,53,50],p:[[1,'It sleeps all day.','Dorme tutto il giorno.'],[3,'It only wakes up to eat, then it sleeps again.','Si sveglia solo per mangiare, poi dorme di nuovo.']],n:[]},
+canta:{y:[39],m:[40,35,113],p:[[1,'It loves to sing.','Ama cantare.'],[3,'When it sings, everybody falls asleep.','Quando canta, tutti si addormentano.']],n:[]},
+tondo:{y:[39,100,60],m:[70,113,35,40,143,74,43,1,108,2,3,50,10,98,55,52],p:[[1,'It is round.','È rotondo.'],[2,'It is round, like a ball.','È rotondo, come una palla.']],n:[[2,'It isn’t round.','Non è rotondo.']]},
 tartaruga:{y:[7,8,9],m:[],p:[[1,'It looks like a turtle.','Assomiglia a una tartaruga.']],n:[[2,'It doesn’t look like a turtle.','Non assomiglia a una tartaruga.']]},
 papera:{y:[54],m:[55],p:[[1,'It looks like a duck.','Assomiglia a una papera.']],n:[]},
-topo:{y:[25,26,19],m:[27],p:[[1,'It looks like a mouse.','Assomiglia a un topo.']],n:[[2,'It doesn’t look like a mouse.','Non assomiglia a un topo.']]},
-gatto:{y:[52,53],m:[133,135],p:[[1,'It looks like a cat.','Assomiglia a un gatto.']],n:[[2,'It doesn’t look like a cat.','Non assomiglia a un gatto.']]},
+topo:{y:[25,26,19],m:[27,41,133],p:[[1,'It looks like a mouse.','Assomiglia a un topo.']],n:[[2,'It doesn’t look like a mouse.','Non assomiglia a un topo.']]},
+gatto:{y:[52,53],m:[133,135,136,37,38],p:[[1,'It looks like a cat.','Assomiglia a un gatto.']],n:[[2,'It doesn’t look like a cat.','Non assomiglia a un gatto.']]},
 cavallo:{y:[77],m:[],p:[[1,'It looks like a horse.','Assomiglia a un cavallo.']],n:[[2,'It doesn’t look like a horse.','Non assomiglia a un cavallo.']]},
-farfalla:{y:[12],m:[49],p:[[1,'It looks like a butterfly.','Assomiglia a una farfalla.']],n:[]},
-guance:{y:[25],m:[26,125,35],p:[[1,'It has red cheeks.','Ha le guance rosse.'],[3,'Don’t touch its red cheeks: they are electric!','Non toccargli le guance rosse: sono elettriche!']],n:[]},
-collare:{y:[133],m:[135,136,58],p:[[1,'It has fur around its neck.','Ha del pelo intorno al collo.'],[2,'It has soft fur around its neck.','Ha del pelo morbido intorno al collo.']],n:[]},
+farfalla:{y:[12],m:[49,15],p:[[1,'It looks like a butterfly.','Assomiglia a una farfalla.']],n:[]},
+guance:{y:[25],m:[26,125,35,39,40,113],p:[[1,'It has red cheeks.','Ha le guance rosse.'],[3,'Don’t touch its red cheeks: they are electric!','Non toccargli le guance rosse: sono elettriche!']],n:[]},
+collare:{y:[133],m:[135,136,58,38,49,53,37],p:[[1,'It has fur around its neck.','Ha del pelo intorno al collo.'],[2,'It has soft fur around its neck.','Ha del pelo morbido intorno al collo.']],n:[]},
 moneta:{y:[52],m:[],p:[[1,'It has a coin on its head.','Ha una moneta sulla testa.']],n:[[1,'It has no coin on its head.','Non ha una moneta sulla testa.']]},
-lingua:{y:[108],m:[79],p:[[1,'It has a long tongue.','Ha la lingua lunga.']],n:[[2,'It doesn’t have a long tongue.','Non ha la lingua lunga.']]},
+lingua:{y:[108],m:[79,41,25],p:[[1,'It has a long tongue.','Ha la lingua lunga.']],n:[[2,'It doesn’t have a long tongue.','Non ha la lingua lunga.']]},
 uovo:{y:[113],m:[],p:[[1,'It has an egg.','Ha un uovo.']],n:[[1,'It has no egg.','Non ha un uovo.']]},
 cucciolo:{y:[115],m:[],p:[[1,'It has a baby with it.','Ha un cucciolo con sé.']],n:[[2,'It doesn’t have a baby with it.','Non ha un cucciolo con sé.']]}
 };
@@ -433,7 +435,8 @@ const an=e=>(/^[AEIOU]/.test(e)?'an ':'a ')+e;
 const TIPI={10:['Fire','Fuoco'],11:['Water','Acqua'],12:['Grass','Erba'],13:['Electric','Elettro'],7:['Bug','Coleottero'],16:['Dragon','Drago'],5:['Ground','Terra']};
 const IDS=[...new Set(Object.entries(ZONA).flatMap(([k,v])=>[+k,...v]))];
 for(const k in TIPI){const[e,i]=TIPI[k];TAG['t'+k]={y:IDS.filter(n=>typesOf(S(n),1).includes(+k)),m:[],p:[[1,`It is ${an(e)} type.`,`È di tipo ${i}.`]],n:[[2,`It isn’t ${an(e)} type.`,`Non è di tipo ${i}.`]]}}
-TAG.piccolo={y:IDS.filter(n=>S(n).h<=11),m:IDS.filter(n=>S(n).h>11&&S(n).h<16),p:[[1,'It is small.','È piccolo.'],[2,'It is smaller than you.','È più piccolo di te.']],n:[[1,'It is big.','È grande.'],[2,'It is bigger than you.','È più grande di te.'],[3,'Stand next to it: it is taller than you!','Mettiti vicino a lui: è più alto di te!']]};
+TAG.t16.m=[6,130,142];TAG.t11.m=[147,148];
+TAG.piccolo={y:IDS.filter(n=>S(n).h<=9),m:IDS.filter(n=>S(n).h>9&&S(n).h<16||n===147),p:[[1,'It is small.','È piccolo.'],[2,'It is smaller than you.','È più piccolo di te.']],n:[[1,'It is big.','È grande.'],[2,'It is bigger than you.','È più grande di te.'],[3,'Stand next to it: it is taller than you!','Mettiti vicino a lui: è più alto di te!']]};
 TAG.pesa={y:IDS.filter(n=>S(n).w>=1500),m:IDS.filter(n=>S(n).w>500&&S(n).w<1500),p:[[1,'It is very heavy.','È molto pesante.'],[3,'It is so heavy that nobody can lift it.','È così pesante che nessuno può sollevarlo.']],n:[[2,'It isn’t very heavy.','Non è molto pesante.']]};
 const evIn=n=>D.S.slice(0,151).some(x=>x[2]===n),evTutti=n=>D.S.some(x=>x[2]===n);
 TAG.evolve={y:IDS.filter(evIn),m:IDS.filter(n=>!evIn(n)&&evTutti(n)),p:[[1,'It can evolve.','Può evolversi.'],[3,'It is still young: one day it will evolve.','È ancora giovane: un giorno si evolverà.']],n:[[1,'It can’t evolve.','Non può evolversi.'],[3,'It is the last one of its family: it can’t evolve.','È l’ultimo della sua famiglia: non può evolversi.']]};
@@ -442,13 +445,14 @@ const FACILI=new Set('a an is it its has the of in on to no and with you'.split(
 const vale=(k,n)=>TAG[k].m.includes(n)?null:TAG[k].y.includes(n);
 const parole=f=>f.toLowerCase().match(/[a-z’]+/g);
 const mescola=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-// Costruisce un giro: ogni indizio esclude almeno un rivale in più, e solo tutti insieme lasciano una scelta sola.
-function giro(t,liv,ripasso=[]){liv=Math.min(3,liv);let best=null,bs=-1e9;
- for(let g=0;g<60;g++){const riv=mescola(ZONA[t]).slice(0,3),c=[];
-  for(const k in TAG){const v=vale(k,t);if(v===null||riv.some(r=>vale(k,r)===null))continue;const via=riv.filter(r=>vale(k,r)!==v);if(!via.length)continue;
-   const f=(v?TAG[k].p:TAG[k].n).filter(x=>x[0]<=liv);if(f.length)c.push({k,v,via,f})}
-  for(let h=0;h<14;h++){const fuori=new Set,ind=[];for(const x of mescola(c)){if(x.via.every(r=>fuori.has(r))||!ind.length&&x.via.length===3)continue;x.via.forEach(r=>fuori.add(r));const f=mescola(x.f).sort((a,b)=>b[0]-a[0])[0];ind.push({k:x.k,via:x.via,en:f[1],it:f[2],l:f[0],v:x.v});if(fuori.size===3)break}
-   if(fuori.size<3)continue;let s=Math.random()*2+(ind.length>1?4:0)+(ind.length>2&&liv>1?2:0);for(const i of ind){s+=i.l===liv?1.5:0;s-=i.v?0:liv===1?3:1;s+=parole(i.en).some(w=>ripasso.includes(w))?4:0}
+// Costruisce un giro. Ogni frase vale per chi cerchiamo, è chiara per tutti quelli ancora in gioco e ne esclude almeno uno.
+function giro(t,liv,ripasso=[]){let best=null,bs=-1e9;
+ for(let g=0;g<70;g++){const sim=mescola(ZONA[t]).slice(0,3),riv=sim.concat(mescola(IDS.filter(n=>n!==t&&!sim.includes(n))).slice(0,2));
+  for(let h=0;h<12;h++){let resta=riv.slice();const ind=[],usati=new Set;
+   while(resta.length&&ind.length<4){let c=[];for(const k in TAG){if(usati.has(k))continue;const v=vale(k,t);if(v===null||resta.some(r=>vale(k,r)===null))continue;const via=resta.filter(r=>vale(k,r)!==v);if(!via.length||via.length>3||!ind.length&&via.length===resta.length)continue;
+     const f=(v?TAG[k].p:TAG[k].n).filter(x=>x[0]<=liv);if(f.length)c.push({k,v,via,f})}
+    if(!c.length)break;const pos=c.filter(x=>x.v);if(pos.length&&Math.random()<(liv===1?.95:.65))c=pos;const x=mescola(c)[0],f=mescola(x.f).sort((a,b)=>b[0]-a[0])[0];usati.add(x.k);ind.push({k:x.k,v:x.v,via:x.via,en:f[1],it:f[2],l:f[0]});resta=resta.filter(r=>!x.via.includes(r))}
+   if(resta.length)continue;let s=Math.random()*3+(ind.length===3?5:ind.length===4?3:0);for(const i of ind){s+=i.l===liv?1:0;s-=i.k==='evolve'?1.5:0;s-=liv===1&&!i.v?2:0;s+=parole(i.en).some(w=>ripasso.includes(w))?4:0}
    if(s>bs){bs=s;best={t,ind,op:mescola([t,...riv])}}}}
  return best||(liv<3?giro(t,liv+1,ripasso):null)}
 
@@ -456,7 +460,7 @@ function giro(t,liv,ripasso=[]){liv=Math.min(3,liv);let best=null,bs=-1e9;
 const ZERO=()=>({trovati:[],par:{},liv:1,fila:0,fuga:[],giri:0,sbagli:0});let P=ZERO();
 try{const x=JSON.parse(localStorage.tracce||'null');if(x&&Array.isArray(x.trovati))P=Object.assign(ZERO(),x)}catch(e){}
 const salva=()=>{try{localStorage.tracce=JSON.stringify(P)}catch(e){}};
-const spr1=n=>SPR+'versions/generation-i/red-blue/transparent/'+n+'.png',ZN=Object.keys(ZONA).map(Number);
+const spr1=n=>SPR+'versions/generation-iii/firered-leafgreen/'+n+'.png',ZN=Object.keys(ZONA).map(Number);
 const immagine=(n,alt)=>el('img',{src:spr1(n),alt,draggable:false});
 const ripasso=()=>Object.keys(P.par).filter(w=>P.par[w]<2);
 const ALT='<svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -464,39 +468,44 @@ function dici(x){if(!window.speechSynthesis)return;speechSynthesis.cancel();cons
 let R=null;
 function quadro(titolo,...k){$('play').replaceChildren(el('div',{className:'ph'},el('h2',{className:'px',textContent:titolo}),el('button',{textContent:titolo==='Sulle tracce'?'Pokédex':'Indietro',onclick:titolo==='Sulle tracce'?esci:casa})),el('div',{className:'pb'},...k));$('play').scrollTop=0}
 function casa(){R=null;const n=P.trovati.length,fine=n===ZN.length;
- quadro('Sulle tracce',el('p',{textContent:fine?'Zona 1 completata: li hai trovati tutti e 12!':n?`Zona 1: ${n} trovati su 12.`:'12 Pokémon si sono nascosti. Leggi gli indizi in inglese e trovali.'}),
+ quadro('Sulle tracce',el('p',{textContent:fine?'Zona 1 completata: li hai trovati tutti e 12!':n?`Zona 1: ${n} trovati su 12.`:'12 Pokémon si sono nascosti. Leggi le frasi in inglese e trovali.'}),
   el('div',{className:'zona'},...ZN.map(i=>{const si=P.trovati.includes(i);return el(si?'button':'div',{className:'cas'+(si?'':' om'),...(si?{onclick:()=>vedi(i),'aria-label':S(i).en}:{})},...(si?[immagine(i,'')]:[el('span',{className:'px',textContent:'?',style:'position:absolute;inset:0;display:grid;place-items:center;font-size:40px;color:#7d917a'})]))})),
   el('button',{className:'big',textContent:fine?'Gioca ancora':n?'Continua a cercare':'Comincia',onclick:nuovo}),
   el('button',{className:'sec',textContent:'Le mie parole'+(Object.keys(P.par).length?` (${Object.keys(P.par).length})`:''),onclick:mieParole}),
   el('p',{className:'it',textContent:fine?'Le prossime zone non ci sono ancora.':'Se una parola non la sai, toccala.'}))}
 function scegli(){let a=ZN.filter(i=>!P.trovati.includes(i));if(!a.length)return mescola(ZN)[0];if(!P.giri&&a.includes(1))return 1;
  let b=a.filter(i=>i!==FINALE);if(!b.length)return a[0];const c=b.filter(i=>!P.fuga.includes(i));return mescola(c.length?c:b.slice().sort((x,y)=>P.fuga.indexOf(x)-P.fuga.indexOf(y)).slice(0,1))[0]}
-function nuovo(){const t=scegli();R={...giro(t,P.liv,ripasso()),vis:1,no:[],tocchi:new Set,msg:P.giri?'':'Leggi l’indizio, poi tocca la sagoma giusta. Se ti servono altri indizi, chiedili.',qui:-1,wd:''};round()}
+function nuovo(){const t=scegli();R={...giro(t,P.liv,ripasso()),k:0,via:new Set,sel:new Set,err:0,aiuti:0,sb:0,sol:false,tocchi:new Set,msg:'',qui:-1,wd:''};round()}
 function frase(ind,i){const f=el('div',{className:'fr',lang:'en'});ind.en.split(/([A-Za-z’]+)/).forEach(p=>{const w=p.toLowerCase();if(!VOC[w])return f.append(p);f.append(el('button',{className:'w'+(R.wd===i+w?' on':''),textContent:p,onclick:()=>{R.wd=R.wd===i+w?'':i+w;R.tocchi.add(w);if(!FACILI.has(w)&&P.par[w]!==0){P.par[w]=0;salva()}if(R.wd)dici(w);round()}}))});
  const w=R.wd.startsWith(String(i))?R.wd.slice(String(i).length):'';if(w)f.append(el('small',{lang:'it',textContent:w+' = '+VOC[w]}));if(R.qui===i)f.append(el('small',{lang:'it',textContent:ind.it}));return f}
-function indizi(n,tutte){return el('ol',{className:'ind'},...R.ind.slice(0,n).map((x,i)=>{const s=el('button',{className:'sp','aria-label':'Ascolta',onclick:()=>dici(x.en)});s.innerHTML=ALT;if(!window.speechSynthesis)s.hidden=true;const f=frase(x,i);if(tutte)f.append(el('small',{lang:'it',textContent:x.it}));return el('li',{className:R.qui===i?'qui':''},f,s)}))}
-function round(){quadro(R.t===FINALE&&!P.trovati.includes(FINALE)?'L’ultimo!':'Chi è?',
-  el('div',{className:'ops'},...R.op.map((n,i)=>el('button',{className:'op om'+(R.no.includes(n)?' no':''),disabled:R.no.includes(n),'aria-label':'Sagoma '+(i+1),onclick:()=>prova(n)},immagine(n,'')))),
-  indizi(R.vis),el('p',{className:'msg',role:'status',textContent:R.msg}),
-  ...(R.vis<R.ind.length?[el('button',{className:'sec',textContent:'Un altro indizio',onclick:()=>{R.vis++;R.msg='';R.qui=-1;R.wd='';round()}})]:[]))}
-function prova(n){R.wd='';if(n===R.t)return trovato();P.sbagli++;R.no.push(n);
- if(R.no.length===2){P.fuga=P.fuga.filter(x=>x!==R.t).concat(R.t);P.liv=Math.max(1,P.liv-1);P.fila=0;P.giri++;salva();const i=R.ind.findIndex(x=>x.via.includes(n));R.qui=-1;
-  return quadro('Si è nascosto!',el('p',{textContent:'Capita! Tornerà più tardi con altri indizi. Intanto, ecco cosa volevano dire questi:'}),indizi(R.ind.length,true),el('button',{className:'big',textContent:'Cerca un altro',onclick:nuovo}))}
- const i=R.ind.slice(0,R.vis).findIndex(x=>x.via.includes(n));R.qui=i;
- if(i>=0)R.msg=`Non è lui: rileggi l’indizio ${i+1}. Hai ancora un tentativo.`;else{if(R.vis<R.ind.length)R.vis++;R.msg='Poteva essere, ma non è lui. Ecco un altro indizio. Hai ancora un tentativo.'}
- round()}
-function trovato(){const nuovoT=!P.trovati.includes(R.t),visti=R.ind.slice(0,R.vis),certo=new Set(visti.flatMap(x=>x.via)).size===3;
- // una parola cercata "cresce" quando ricompare e la si capisce senza toccarla
- if(!R.no.length)for(const w of new Set(visti.flatMap(x=>parole(x.en))))if(w in P.par&&!R.tocchi.has(w))P.par[w]=Math.min(2,P.par[w]+1);
- if(!R.no.length&&certo){if(++P.fila>=2){P.liv=Math.min(3,P.liv+1);P.fila=0}}else P.fila=0;
- if(nuovoT)P.trovati.push(R.t);P.fuga=P.fuga.filter(x=>x!==R.t);P.giri++;salva();R.qui=-1;const s=S(R.t),fine=nuovoT&&P.trovati.length===ZN.length;
- quadro('You found it!',el('div',{className:'rev'},immagine(R.t,s.en)),el('h2',{className:'px',textContent:s.en}),indizi(R.ind.length,true),
-  el('div',{className:'due'},el('button',{className:'sec',textContent:'Vedi la scheda',onclick:()=>vedi(R.t)}),el('button',{className:'big',textContent:fine?'Zona completata!':'Avanti',onclick:fine?casa:nuovo})))}
+function indizi(da,a,tutte){return el('ol',{className:'ind'},...R.ind.slice(da,a).map((x,j)=>{const i=da+j;const s=el('button',{className:'sp','aria-label':'Ascolta',onclick:()=>dici(x.en)});s.innerHTML=ALT;if(!window.speechSynthesis)s.hidden=true;const f=frase(x,i);if(tutte)f.append(el('small',{lang:'it',textContent:x.it}));return el('li',{className:R.qui===i?'qui':''},f,s)}))}
+function round(){const x=R.ind[R.k];
+ quadro(R.t===FINALE&&!P.trovati.includes(FINALE)?'L’ultimo!':'Chi è?',
+  el('p',{className:'cosa'},'Togli quelli che ',el('b',{textContent:'non'}),' corrispondono alla frase.'),
+  indizi(R.k,R.k+1),
+  el('div',{className:'ops'},...R.op.map(n=>{const via=R.via.has(n),x1=R.sel.has(n);return el('button',{className:'op'+(via?' via':x1?' no':''),disabled:via||R.sol,'aria-pressed':String(x1),'aria-label':via?'Escluso':S(n).en,onclick:()=>{x1?R.sel.delete(n):R.sel.add(n);R.wd='';round()}},...(via?[]:[immagine(n,'')]))})),
+  el('p',{className:'msg',role:'status',textContent:R.msg||(R.k===0&&P.giri===0?'Ogni frase ne esclude almeno uno. Alla fine ne resta uno solo: è lui!':'')}),
+  el('button',{className:'big',textContent:R.sol?'Ho capito':R.sel.size?`Controlla (${R.sel.size})`:'Controlla',disabled:!R.sol&&!R.sel.size,onclick:R.sol?avanza:controlla}));
+ $('play').scrollTop=0}
+function controlla(){const x=R.ind[R.k],troppi=[...R.sel].filter(n=>!x.via.includes(n)).length,mancano=x.via.filter(n=>!R.sel.has(n)).length;R.wd='';
+ if(!troppi&&!mancano){if(!R.err)for(const w of new Set(parole(x.en)))if(w in P.par&&!R.tocchi.has(w))P.par[w]=Math.min(2,P.par[w]+1);return avanza()}
+ P.sbagli++;R.sb++;R.err++;
+ if(R.err<2)R.msg=(troppi&&mancano?'Quasi! Qualcuno è di troppo e qualcuno manca.':troppi?(troppi>1?'Ne hai tolti troppi: per qualcuno la frase è vera.':'Ne hai tolto uno di troppo: per lui la frase è vera.'):(mancano>1?`Giusto fin qui, ma ne mancano ancora ${mancano}.`:'Giusto fin qui, ma ne manca ancora uno.'))+' Rileggi e riprova.';
+ else{R.aiuti++;R.sol=true;R.qui=R.k;R.sel=new Set(x.via);R.msg='Ecco chi andava tolto. Guarda la traduzione, poi andiamo avanti.'}
+ salva();round()}
+function avanza(){R.ind[R.k].via.forEach(n=>R.via.add(n));R.sel=new Set;R.err=0;R.sol=false;R.qui=-1;R.wd='';R.tocchi=new Set;R.k++;
+ if(R.k===R.ind.length)return fineGiro();R.msg=`Restano in ${R.op.length-R.via.size}. Nuova frase!`;round()}
+function fineGiro(){const t=R.t,s=S(t),preso=R.aiuti<2;P.giri++;P.fuga=P.fuga.filter(x=>x!==t);
+ if(!R.sb){if(++P.fila>=2){P.liv=Math.min(3,P.liv+1);P.fila=0}}else P.fila=0;
+ if(!preso){P.fuga.push(t);P.liv=Math.max(1,P.liv-1);salva();return quadro('Si è nascosto!',el('p',{textContent:'Queste frasi erano difficili. Tornerà più tardi con altre. Intanto ecco cosa volevano dire:'}),indizi(0,R.ind.length,true),el('button',{className:'big',textContent:'Cerca un altro',onclick:nuovo}))}
+ const nuovoT=!P.trovati.includes(t);if(nuovoT)P.trovati.push(t);salva();const fine=nuovoT&&P.trovati.length===ZN.length;
+ quadro('You found it!',el('div',{className:'rev'},immagine(t,s.en)),el('h2',{className:'px',textContent:s.en}),indizi(0,R.ind.length,true),
+  el('div',{className:'due'},el('button',{className:'sec',textContent:'Vedi la scheda',onclick:()=>vedi(t)}),el('button',{className:'big',textContent:fine?'Zona completata!':'Avanti',onclick:fine?casa:nuovo})))}
 function mieParole(){const k=Object.keys(P.par).sort((a,b)=>P.par[a]-P.par[b]||a.localeCompare(b));let sicuro=false;
  const z=el('button',{className:'sec',textContent:'Ricomincia da capo',onclick:()=>{if(!sicuro){sicuro=true;z.textContent='Sicuro? Tocca ancora per cancellare tutto';return}P=ZERO();salva();casa()}});
  quadro('Le mie parole',el('p',{textContent:k.length?'Le parole che hai toccato. Quando le ritrovi e le capisci da solo, si riempiono.':'Qui arrivano le parole che tocchi negli indizi.'}),
   el('ul',{className:'par'},...k.map(w=>{const s=el('button',{className:'sp','aria-label':'Ascolta '+w,onclick:()=>dici(w)});s.innerHTML=ALT;return el('li',{},s,el('b',{lang:'en',textContent:w}),el('span',{textContent:VOC[w]}),el('span',{className:'pip','aria-label':P.par[w]+' su 2',textContent:'●'.repeat(P.par[w])+'○'.repeat(2-P.par[w])}))})),
-  el('p',{className:'it',textContent:`Per chi lo segue: ${P.giri} giri, ${P.trovati.length} trovati, ${P.sbagli} scelte sbagliate, indizi di livello ${P.liv} su 3.`}),z)}
+  el('p',{className:'it',textContent:`Per chi lo segue: ${P.giri} giri, ${P.trovati.length} trovati, ${P.sbagli} risposte sbagliate, indizi di livello ${P.liv} su 3.`}),z)}
 const FUORI=['head','col','aside','bar','foot'];
 function entra(push){if(!$('play').hidden)return;closeSel();closeList();closeSearch();$('play').hidden=false;inert(true,...FUORI);document.documentElement.style.overflow='hidden';if(push)history.pushState(null,'','#gioco');casa()}
 function chiudi(){if($('play').hidden)return;window.speechSynthesis?.cancel();$('play').hidden=true;$('play').replaceChildren();inert(false,...FUORI);document.documentElement.style.overflow=''}
