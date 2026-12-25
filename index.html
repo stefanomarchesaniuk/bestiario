@@ -174,6 +174,9 @@ footer{color:var(--mute);font-size:14px;padding:0 16px 28px}footer a{color:inher
  #entry{flex-direction:row}.stage{height:100%;width:38%}.panels.panels{flex:none;overflow:visible}.types{position:static;margin:4px 0 0}.acts{left:8px;right:auto}#text{min-height:0}
 }
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;z-index:40;max-width:calc(100% - 32px)}
+#leggi{margin-left:auto;align-self:center;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:none;flex:none}
+#leggi:disabled{opacity:.5;cursor:default}#leggi[aria-pressed=true]{background:var(--c);color:var(--on);border-color:var(--c)}
+@media(max-width:899px){#leggi{min-height:40px;padding:0 10px}.name h2{min-width:0}}
 /* --- Sulle tracce: il gioco --- */
 #gtop{border:2px solid currentColor;background:none;border-radius:6px;min-height:40px;padding:0 16px;font-weight:700}
 #play{--p:#2c6e49;position:fixed;inset:0;z-index:35;background:var(--bg);display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain}
@@ -193,8 +196,8 @@ footer{color:var(--mute);font-size:14px;padding:0 16px 28px}footer a{color:inher
 .ops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:none}
 .op{height:clamp(96px,17dvh,160px);border:3px solid transparent;border-radius:10px;background:#dfe9dc;position:relative;overflow:hidden;padding:0;min-width:0}
 .op img{height:min(100%,128px)}
-.op.no{border-color:#c4391a}.op.no img{opacity:.3}
-.op.no::after{content:"";position:absolute;inset:14%;background:linear-gradient(45deg,transparent calc(50% - 3px),#c4391a calc(50% - 3px) calc(50% + 3px),transparent calc(50% + 3px)),linear-gradient(-45deg,transparent calc(50% - 3px),#c4391a calc(50% - 3px) calc(50% + 3px),transparent calc(50% + 3px))}
+.op.si{border-color:var(--p);background:#f6fbf2}
+.op.si::after{content:"✓";position:absolute;right:5px;top:5px;width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;font:700 18px/28px system-ui,sans-serif}
 .op.via{background:none;border:2px dashed var(--line);cursor:default}
 .big:disabled{background:none;color:var(--mute);border:1px solid var(--line);cursor:default}.cosa{font-size:17px}
 .ind{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -223,9 +226,9 @@ footer{color:var(--mute);font-size:14px;padding:0 16px 28px}footer a{color:inher
   <article class="card" id="entry">
    <div class="stage"><canvas id="dither" aria-hidden="true"></canvas><img id="img" alt=""><button class="nav" id="prev">←</button><button class="nav" id="next">→</button><span class="tag" id="tag" hidden></span></div>
    <div class="body">
-    <div class="name"><h2 class="px" id="nm"></h2><span class="num px" id="no"></span></div>
+    <div class="name"><h2 class="px" id="nm"></h2><span class="num px" id="no"></span><button id="leggi" disabled><svg viewBox="0 0 24 24" width="22" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg><span></span></button></div>
     <div class="types" id="types"></div>
-    <div class="acts"><button id="shiny"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="currentColor"/></svg><span></span></button><button id="cry"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/></svg><span></span></button><button id="share"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12 6.300M14 10a4 4 0 0 0-5.700 0l-3.600 3.600a4 4 0 0 0 5.700 5.700L12 17.700" fill="none" stroke="currentColor" stroke-width="2"/></svg><span></span></button></div>
+    <div class="acts"><button id="shiny"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z" fill="currentColor"/></svg><span></span></button><button id="cry"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="6.500" cy="18" r="3" fill="currentColor"/><circle cx="17.500" cy="16" r="3" fill="currentColor"/></svg><span></span></button><button id="share"><svg viewBox="0 0 24 24" width="24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12 6.300M14 10a4 4 0 0 0-5.700 0l-3.600 3.600a4 4 0 0 0 5.700 5.700L12 17.700" fill="none" stroke="currentColor" stroke-width="2"/></svg><span></span></button></div>
     <p id="text" aria-live="polite"></p><p class="note" id="tnote"></p>
     <dl class="facts"><div><dt id="lg"></dt><dd id="genus">–</dd></div><div><dt id="lh"></dt><dd id="hgt"></dd></div><div><dt id="lw"></dt><dd id="wgt"></dd></div></dl>
     <div class="tabs" id="tabs" role="tablist"><button role="tab" id="t0" aria-controls="p0"></button><button role="tab" id="t1" aria-controls="p1"></button><button role="tab" id="t2" aria-controls="p2"></button></div>
@@ -254,8 +257,8 @@ const ROM=['','I','II','III','IV','V','VI','VII','VIII','IX'];
 const COL={home:'#0f7f83',red:'#c22f2b',blue:'#2f5fb3',yellow:'#f0c52e',gold:'#c99a2e',silver:'#9aa7b3',crystal:'#5bb8d0',ruby:'#a51d36',sapphire:'#1f4f9e',emerald:'#1d8a5b',firered:'#e2602c',leafgreen:'#6aa83a',diamond:'#6f9fd6',pearl:'#dda0b8',platinum:'#8b8f9c',heartgold:'#d9a520',soulsilver:'#8fa3b8',black:'#2b2d33',white:'#dfe2e4','black-2':'#23364f','white-2':'#e3c9c6',x:'#1c6fb0',y:'#c63a4b','omega-ruby':'#b3271e','alpha-sapphire':'#17539c',sun:'#ee8a22',moon:'#5b4a9c','ultra-sun':'#e0641f','ultra-moon':'#6a3d94','lets-go-pikachu':'#f2c81f','lets-go-eevee':'#a8713c',sword:'#1f93b8',shield:'#b8204f','brilliant-diamond':'#4f9fd8','shining-pearl':'#d987a8','legends-arceus':'#3f6f66',scarlet:'#c9341f',violet:'#6b3fa0','legends-za':'#2f9a62'};
 const TC=[0,'#6d6d5c','#a8322b','#5d78ad','#8a3f91','#94692a','#80702f','#66780f','#5d4a83','#57707f','#c4511a','#2a6bb5','#3a7d32','#8f7000','#c83d67','#277f86','#5637c4','#4d4039','#b3508c'];
 const DEF={0:'home',1:'red',2:'gold',3:'ruby',4:'diamond',5:'black',6:'x',7:'ultra-sun',8:'sword',9:'scarlet'};
-const L={it:{gen:'Generazione',all:'Tutte le generazioni',alls:'Tutte',last:'Ultima voce:',game:'Gioco',list:'Elenco',close:'Chiudi',ph:'Nome o numero',count:n=>n+' Pokémon',prev:'Precedente',next:'Successivo',shiny:'Shiny',noshiny:'Shiny (dalla II gen.)',cry:'Verso',share:'Copia link',copied:'Link copiato',nocry:'Questo browser non riesce a riprodurre il verso.',nolink:'Copia il link dalla barra degli indirizzi.',base:'Normale',cat:'Categoria',h:'Altezza',w:'Peso',stats:'Statistiche',evo:'Linea evolutiva',tot:'Totale',s:['PS','Attacco','Difesa','Att. Speciale','Dif. Speciale','Velocità'],sp:'Speciale',load:'Carico la descrizione…',err:'Descrizione non caricata. Controlla la connessione.',retry:'Riprova',none:'Descrizione non disponibile per questo gioco.',formnote:'Testo della specie, non della forma.',forms:'Forme',evos:'Evoluzioni',search:'Cerca',cancel:'Annulla',done:'Fatto',from:g=>'Pokémon '+g,home:'Sprite di Pokémon HOME: quello del gioco manca',noimg:'Immagine non caricata',missgen:g=>`Questo Pokémon non è nella ${g}ª generazione.`,missgame:g=>`Questo Pokémon non è in ${g}.`,also:'Si trova in:',nf:'Nessun Pokémon trovato',out:'non presente',foot:'Pokédex amatoriale, non ufficiale. Sprite, descrizioni e versi arrivano da <a href="https://pokeapi.co">PokéAPI</a>. Pokémon è un marchio di Nintendo, Creatures e GAME FREAK, che non hanno legami con questa pagina.'},
-en:{gen:'Generation',all:'All generations',alls:'All',last:'Latest entry:',game:'Game',list:'List',close:'Close',ph:'Name or number',count:n=>n+' Pokémon',prev:'Previous',next:'Next',shiny:'Shiny',noshiny:'Shiny (from Gen II)',cry:'Cry',share:'Copy link',copied:'Link copied',nocry:'This browser can’t play the cry.',nolink:'Copy the link from the address bar.',base:'Regular',cat:'Category',h:'Height',w:'Weight',stats:'Stats',evo:'Evolution line',tot:'Total',s:['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'],sp:'Special',load:'Loading the entry…',err:'Entry not loaded. Check your connection.',retry:'Try again',none:'No entry available for this game.',formnote:'Species entry, not form-specific.',forms:'Forms',evos:'Evolutions',search:'Search',cancel:'Cancel',done:'Done',from:g=>'Pokémon '+g,home:'Pokémon HOME sprite: the game’s own is missing',noimg:'Image not loaded',missgen:g=>`This Pokémon isn’t in Generation ${g}.`,missgame:g=>`This Pokémon isn’t in ${g}.`,also:'Found in:',nf:'No Pokémon found',out:'not available',foot:'Fan-made, unofficial Pokédex. Sprites, entries and cries come from <a href="https://pokeapi.co">PokéAPI</a>. Pokémon is a trademark of Nintendo, Creatures and GAME FREAK, who have no connection with this page.'}};
+const L={it:{gen:'Generazione',all:'Tutte le generazioni',alls:'Tutte',last:'Ultima voce:',game:'Gioco',list:'Elenco',close:'Chiudi',ph:'Nome o numero',count:n=>n+' Pokémon',prev:'Precedente',next:'Successivo',shiny:'Shiny',noshiny:'Shiny (dalla II gen.)',cry:'Verso',read:'Leggi',stop:'Ferma',novoice:'Su questo dispositivo la lettura non parte.',share:'Copia link',copied:'Link copiato',nocry:'Questo browser non riesce a riprodurre il verso.',nolink:'Copia il link dalla barra degli indirizzi.',base:'Normale',cat:'Categoria',h:'Altezza',w:'Peso',stats:'Statistiche',evo:'Linea evolutiva',tot:'Totale',s:['PS','Attacco','Difesa','Att. Speciale','Dif. Speciale','Velocità'],sp:'Speciale',load:'Carico la descrizione…',err:'Descrizione non caricata. Controlla la connessione.',retry:'Riprova',none:'Descrizione non disponibile per questo gioco.',formnote:'Testo della specie, non della forma.',forms:'Forme',evos:'Evoluzioni',search:'Cerca',cancel:'Annulla',done:'Fatto',from:g=>'Pokémon '+g,home:'Sprite di Pokémon HOME: quello del gioco manca',noimg:'Immagine non caricata',missgen:g=>`Questo Pokémon non è nella ${g}ª generazione.`,missgame:g=>`Questo Pokémon non è in ${g}.`,also:'Si trova in:',nf:'Nessun Pokémon trovato',out:'non presente',foot:'Pokédex amatoriale, non ufficiale. Sprite, descrizioni e versi arrivano da <a href="https://pokeapi.co">PokéAPI</a>. Pokémon è un marchio di Nintendo, Creatures e GAME FREAK, che non hanno legami con questa pagina.'},
+en:{gen:'Generation',all:'All generations',alls:'All',last:'Latest entry:',game:'Game',list:'List',close:'Close',ph:'Name or number',count:n=>n+' Pokémon',prev:'Previous',next:'Next',shiny:'Shiny',noshiny:'Shiny (from Gen II)',cry:'Cry',read:'Read',stop:'Stop',novoice:'Reading aloud doesn’t work on this device.',share:'Copy link',copied:'Link copied',nocry:'This browser can’t play the cry.',nolink:'Copy the link from the address bar.',base:'Regular',cat:'Category',h:'Height',w:'Weight',stats:'Stats',evo:'Evolution line',tot:'Total',s:['HP','Attack','Defense','Sp. Atk','Sp. Def','Speed'],sp:'Special',load:'Loading the entry…',err:'Entry not loaded. Check your connection.',retry:'Try again',none:'No entry available for this game.',formnote:'Species entry, not form-specific.',forms:'Forms',evos:'Evolutions',search:'Search',cancel:'Cancel',done:'Done',from:g=>'Pokémon '+g,home:'Pokémon HOME sprite: the game’s own is missing',noimg:'Image not loaded',missgen:g=>`This Pokémon isn’t in Generation ${g}.`,missgame:g=>`This Pokémon isn’t in ${g}.`,also:'Found in:',nf:'No Pokémon found',out:'not available',foot:'Fan-made, unofficial Pokédex. Sprites, entries and cries come from <a href="https://pokeapi.co">PokéAPI</a>. Pokémon is a trademark of Nintendo, Creatures and GAME FREAK, who have no connection with this page.'}};
 const GAMES=D.G.map(([id,gen,vg,it,en,dir,ext,r])=>{const set=new Set;r.split(',').forEach(p=>{const[a,b]=p.split('-').map(Number);for(let i=a;i<=(b||a);i++)set.add(i)});return{id,gen,vg,it,en,dir:'versions/generation-'+dir,ext,set,ids:[...set].sort((a,b)=>a-b)}});
 GAMES.unshift({id:'home',gen:0,vg:0,it:'Pokémon HOME',en:'Pokémon HOME',dir:'other/home',ext:'png',ids:D.S.map((_,i)=>i+1),set:new Set(D.S.map((_,i)=>i+1))});
 const FORMS=new Map;D.F.forEach(([id,sp,it,en,vgs,h,w,t,s,past])=>{const f={id,sp,it,en,vgs,h,w,t,s,past};(FORMS.get(sp)||FORMS.set(sp,[]).get(sp)).push(f)});
@@ -309,7 +312,7 @@ function drawList(){const g=G();$('lcount').textContent=T().count(g.ids.length);
 function markList(){const o=$('list').querySelector('[aria-current]');if(o)o.removeAttribute('aria-current');const b=$('list').querySelector(`[data-n="${st.n}"]`);if(b){b.setAttribute('aria-current','true');const L=$('list');if(L.clientHeight){const i=G().ids.indexOf(st.n)*56,y=L.scrollTop;if(i<y||i+56>y+L.clientHeight)L.scrollTop=i-L.clientHeight/2+28}}}
 function render(){const g=G(),key=st.g+st.l;if(key!==shown){shown=key;chrome();drawList();tint()}markList();
  const s=S(st.n),has=g.set.has(st.n);document.title=nm(s)+' · Bestiario tascabile';
- $('prev').disabled=$('bprev').disabled=!near(-1);$('next').disabled=$('bnext').disabled=!near(1);$('entry').hidden=!has;$('miss').hidden=has;if(!has)return missing(s,g);
+ $('prev').disabled=$('bprev').disabled=!near(-1);$('next').disabled=$('bnext').disabled=!near(1);$('entry').hidden=!has;$('miss').hidden=has;if(!has)zitto();if(!has)return missing(s,g);
  const fs=formsIn(g,st.n),nb=noBase(g,st.n);let p=fs.find(f=>f.id===st.f)||(nb&&fs[0])||s;st.f=p.id>10000&&!(nb&&p===fs[0])?p.id:0;
  const t=T(),shinyOK=g.gen!==1,shiny=st.shiny&&shinyOK;
  $('nm').textContent=nm(p);$('no').textContent=pad(st.n);
@@ -337,9 +340,19 @@ function sprite(g,p,shiny){const im=$('img'),bw=g.gen===5&&!matchMedia('(prefers
 function evolution(g){let r=st.n;while(S(r).from&&g.set.has(S(r).from))r=S(r).from;const stages=[[r]];for(;;){const nx=[];for(const a of stages.at(-1))for(const n of g.ids)if(D.S[n-1][2]===a)nx.push(n);if(!nx.length)break;stages.push(nx)}
  $('p1').classList.toggle('empty',stages.length<2);$('t1').hidden=stages.length<2;tabs();$('evo').replaceChildren(...stages.flatMap((a,i)=>{const d=el('div',{className:'st'},...a.map(n=>{const b=el('button',{onclick:()=>go({n,f:0})},el('img',{alt:'',src:thumb(g,n)}),nm(S(n)));if(n===st.n)b.setAttribute('aria-current','true');return b}));return i?[el('span',{'aria-hidden':'true',textContent:'→'}),d]:[d]}))}
 function species(n){if(!texts.has(n)){const p=fetch(API+n+'/').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>({t:j.flavor_text_entries.filter(e=>L[e.language.name]).map(e=>[e.version.name,e.language.name,e.flavor_text]),g:Object.fromEntries(j.genera.map(e=>[e.language.name,e.genus]))}));p.catch(()=>texts.delete(n));texts.set(n,p)}return texts.get(n)}
-async function entryText(g,p){const n=st.n,l=st.l,ok=()=>st.n===n&&st.g===g.id&&st.l===l;const sg=g.gen?g:latest(n);$('tnote').classList.toggle('base',!!g.gen&&(p.id<10000||noBase(g,n)));$('tnote').textContent=(g.gen?'':T().last+' ')+T().from(nm(sg))+(p.id>10000?'. '+T().formnote:'');
+// lettura ad alta voce con la voce del dispositivo, nella lingua della scheda
+let daLeggere='',voce=null;
+function segnaLettura(on){$('leggi').setAttribute('aria-pressed',String(on));label('leggi',on?T().stop:T().read)}
+function zitto(){if(voce){voce=null;speechSynthesis.cancel()}segnaLettura(false)}
+function pronto(x){daLeggere=x;$('leggi').disabled=!x}
+function leggi(){if(voce)return zitto();const l=st.l,x=daLeggere.replace(/’/g,"'").replace(/\p{Lu}[\p{L}]*\p{Lu}[\p{L}]*/gu,w=>w[0]+w.slice(1).toLowerCase());
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(x),vs=speechSynthesis.getVoices(),v=vs.find(v=>(l==='it'?/^it[-_]IT/i:/^en[-_]GB/i).test(v.lang))||vs.find(v=>v.lang.toLowerCase().startsWith(l));
+ u.lang=l==='it'?'it-IT':'en-GB';if(v)u.voice=v;u.rate=l==='it'?1:.88;voce=u;segnaLettura(true);
+ u.onend=()=>{if(voce===u){voce=null;segnaLettura(false)}};u.onerror=e=>{if(voce!==u)return;voce=null;segnaLettura(false);if(e.error!=='canceled'&&e.error!=='interrupted')toast(T().novoice)};speechSynthesis.speak(u)}
+if(window.speechSynthesis){speechSynthesis.getVoices();$('leggi').onclick=leggi}else $('leggi').hidden=true;
+async function entryText(g,p){zitto();pronto('');const n=st.n,l=st.l,ok=()=>st.n===n&&st.g===g.id&&st.l===l;const sg=g.gen?g:latest(n);$('tnote').classList.toggle('base',!!g.gen&&(p.id<10000||noBase(g,n)));$('tnote').textContent=(g.gen?'':T().last+' ')+T().from(nm(sg))+(p.id>10000?'. '+T().formnote:'');
  const wait=setTimeout(()=>{if(ok()){$('text').textContent=T().load;$('genus').textContent='–'}},120);
- try{const d=await species(n);clearTimeout(wait);if(!ok())return;const e=d.t.find(x=>x[0]===sg.id&&x[1]===l);$('text').textContent=e?e[2].replace(/\u00ad\s*/g,'').replace(/-\n/g,'-').replace(/\s+/g,' ').trim():T().none;$('genus').textContent=d.g[l]||'–'}
+ try{const d=await species(n);clearTimeout(wait);if(!ok())return;const e=d.t.find(x=>x[0]===sg.id&&x[1]===l);const tx=e?e[2].replace(/\u00ad\s*/g,'').replace(/-\n/g,'-').replace(/\s+/g,' ').trim():'';$('text').textContent=tx||T().none;pronto(tx);$('genus').textContent=d.g[l]||'–'}
  catch(e){clearTimeout(wait);if(!ok())return;$('genus').textContent='–';$('text').replaceChildren(T().err+' ',el('button',{textContent:T().retry,onclick:()=>entryText(g,p)}))}}
 
 // --- ricerca
@@ -392,8 +405,8 @@ addEventListener('popstate',()=>{if(location.hash==='#gioco')return entra();chiu
 new ResizeObserver(()=>{dither();fit&&fit()}).observe($('dither'));
 
 // ===== Sulle tracce =====
-// Sei candidati, una frase alla volta: si tolgono quelli che non corrispondono, finché ne resta uno.
-const ZONA={1:[3,43,69,70],4:[5,6,126,77,58],7:[8,9,54,60,98],25:[26,125,135,100],12:[15,49,10,13,41],37:[58,77,38,136],39:[40,35,113,52,108],54:[55,7,60,79,129],104:[105,27,50,74,95],133:[52,19,37,53,135],143:[95,130,115,74],149:[148,147,6,130,142]},FINALE=149;
+// Sei candidati, una frase alla volta: si toccano quelli per cui è vera, gli altri escono, finché ne resta uno.
+const ZONA={1:[3,43,69,70],4:[5,6,58,104,25],7:[8,9,54,60,98],25:[26,125,135,100],12:[15,49,10,13,41],37:[58,77,38,136],39:[40,52,108,79,60],54:[55,7,60,79,129],104:[105,27,50,74,95],133:[52,19,37,53,135],143:[95,130,115,74],149:[148,147,6,130,142]},FINALE=149;
 // y: vero; m: discutibile (mai usato per decidere); per tutti gli altri è falso.
 // Frasi: [livello, inglese, italiano]; p affermativa, n negativa.
 const TAG={
@@ -433,7 +446,7 @@ cucciolo:{y:[115],m:[],p:[[1,'It has a baby with it.','Ha un cucciolo con sé.']
 };
 const an=e=>(/^[AEIOU]/.test(e)?'an ':'a ')+e;
 const TIPI={10:['Fire','Fuoco'],11:['Water','Acqua'],12:['Grass','Erba'],13:['Electric','Elettro'],7:['Bug','Coleottero'],16:['Dragon','Drago'],5:['Ground','Terra']};
-const IDS=[...new Set(Object.entries(ZONA).flatMap(([k,v])=>[+k,...v]))];
+const IDS=[...new Set([...Object.entries(ZONA).flatMap(([k,v])=>[+k,...v]),126,77,35,113])];
 for(const k in TIPI){const[e,i]=TIPI[k];TAG['t'+k]={y:IDS.filter(n=>typesOf(S(n),1).includes(+k)),m:[],p:[[1,`It is ${an(e)} type.`,`È di tipo ${i}.`]],n:[[2,`It isn’t ${an(e)} type.`,`Non è di tipo ${i}.`]]}}
 TAG.t16.m=[6,130,142];TAG.t11.m=[147,148];
 TAG.piccolo={y:IDS.filter(n=>S(n).h<=9),m:IDS.filter(n=>S(n).h>9&&S(n).h<16||n===147),p:[[1,'It is small.','È piccolo.'],[2,'It is smaller than you.','È più piccolo di te.']],n:[[1,'It is big.','È grande.'],[2,'It is bigger than you.','È più grande di te.'],[3,'Stand next to it: it is taller than you!','Mettiti vicino a lui: è più alto di te!']]};
@@ -447,12 +460,12 @@ const parole=f=>f.toLowerCase().match(/[a-z’]+/g);
 const mescola=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 // Costruisce un giro. Ogni frase vale per chi cerchiamo, è chiara per tutti quelli ancora in gioco e ne esclude almeno uno.
 function giro(t,liv,ripasso=[]){let best=null,bs=-1e9;
- for(let g=0;g<70;g++){const sim=mescola(ZONA[t]).slice(0,3),riv=sim.concat(mescola(IDS.filter(n=>n!==t&&!sim.includes(n))).slice(0,2));
+ for(let g=0;g<120;g++){const sim=mescola(ZONA[t]).slice(0,3),riv=sim.concat(mescola(IDS.filter(n=>n!==t&&!sim.includes(n))).slice(0,2));
   for(let h=0;h<12;h++){let resta=riv.slice();const ind=[],usati=new Set;
    while(resta.length&&ind.length<4){let c=[];for(const k in TAG){if(usati.has(k))continue;const v=vale(k,t);if(v===null||resta.some(r=>vale(k,r)===null))continue;const via=resta.filter(r=>vale(k,r)!==v);if(!via.length||via.length>3||!ind.length&&via.length===resta.length)continue;
      const f=(v?TAG[k].p:TAG[k].n).filter(x=>x[0]<=liv);if(f.length)c.push({k,v,via,f})}
-    if(!c.length)break;const pos=c.filter(x=>x.v);if(pos.length&&Math.random()<(liv===1?.95:.65))c=pos;const x=mescola(c)[0],f=mescola(x.f).sort((a,b)=>b[0]-a[0])[0];usati.add(x.k);ind.push({k:x.k,v:x.v,via:x.via,en:f[1],it:f[2],l:f[0]});resta=resta.filter(r=>!x.via.includes(r))}
-   if(resta.length)continue;let s=Math.random()*3+(ind.length===3?5:ind.length===4?3:0);for(const i of ind){s+=i.l===liv?1:0;s-=i.k==='evolve'?1.5:0;s-=liv===1&&!i.v?2:0;s+=parole(i.en).some(w=>ripasso.includes(w))?4:0}
+    if(!c.length)break;const pos=c.filter(x=>x.v);if(pos.length&&(liv===1||Math.random()<.65))c=pos;const x=mescola(c)[0],f=mescola(x.f).sort((a,b)=>b[0]-a[0])[0];usati.add(x.k);ind.push({k:x.k,v:x.v,via:x.via,en:f[1],it:f[2],l:f[0]});resta=resta.filter(r=>!x.via.includes(r))}
+   if(resta.length)continue;let s=Math.random()*3+(ind.length===3?5:ind.length===4?3:0);for(const i of ind){s+=i.l===liv?1:0;s-=i.k==='evolve'?1.5:0;s-=liv===1&&!i.v?12:0;s+=parole(i.en).some(w=>ripasso.includes(w))?4:0}
    if(s>bs){bs=s;best={t,ind,op:mescola([t,...riv])}}}}
  return best||(liv<3?giro(t,liv+1,ripasso):null)}
 
@@ -481,20 +494,21 @@ function frase(ind,i){const f=el('div',{className:'fr',lang:'en'});ind.en.split(
 function indizi(da,a,tutte){return el('ol',{className:'ind'},...R.ind.slice(da,a).map((x,j)=>{const i=da+j;const s=el('button',{className:'sp','aria-label':'Ascolta',onclick:()=>dici(x.en)});s.innerHTML=ALT;if(!window.speechSynthesis)s.hidden=true;const f=frase(x,i);if(tutte)f.append(el('small',{lang:'it',textContent:x.it}));return el('li',{className:R.qui===i?'qui':''},f,s)}))}
 function round(){const x=R.ind[R.k];
  quadro(R.t===FINALE&&!P.trovati.includes(FINALE)?'L’ultimo!':'Chi è?',
-  el('p',{className:'cosa'},'Togli quelli che ',el('b',{textContent:'non'}),' corrispondono alla frase.'),
+  el('p',{className:'cosa'},'Tocca ',el('b',{textContent:'tutti'}),' quelli per cui la frase è vera.'),
   indizi(R.k,R.k+1),
-  el('div',{className:'ops'},...R.op.map(n=>{const via=R.via.has(n),x1=R.sel.has(n);return el('button',{className:'op'+(via?' via':x1?' no':''),disabled:via||R.sol,'aria-pressed':String(x1),'aria-label':via?'Escluso':S(n).en,onclick:()=>{x1?R.sel.delete(n):R.sel.add(n);R.wd='';round()}},...(via?[]:[immagine(n,'')]))})),
-  el('p',{className:'msg',role:'status',textContent:R.msg||(R.k===0&&P.giri===0?'Ogni frase ne esclude almeno uno. Alla fine ne resta uno solo: è lui!':'')}),
+  el('div',{className:'ops'},...R.op.map(n=>{const via=R.via.has(n),x1=R.sel.has(n);return el('button',{className:'op'+(via?' via':x1?' si':''),disabled:via||R.sol,'aria-pressed':String(x1),'aria-label':via?'Escluso':S(n).en,onclick:()=>{x1?R.sel.delete(n):R.sel.add(n);R.wd='';round()}},...(via?[]:[immagine(n,'')]))})),
+  el('p',{className:'msg',role:'status',textContent:R.msg||(R.k===0&&P.giri===0?'Gli altri se ne vanno. Alla fine ne resta uno solo: è lui!':'')}),
   el('button',{className:'big',textContent:R.sol?'Ho capito':R.sel.size?`Controlla (${R.sel.size})`:'Controlla',disabled:!R.sol&&!R.sel.size,onclick:R.sol?avanza:controlla}));
  $('play').scrollTop=0}
-function controlla(){const x=R.ind[R.k],troppi=[...R.sel].filter(n=>!x.via.includes(n)).length,mancano=x.via.filter(n=>!R.sel.has(n)).length;R.wd='';
+const giusti=()=>R.op.filter(n=>!R.via.has(n)&&!R.ind[R.k].via.includes(n));
+function controlla(){const x=R.ind[R.k],ok=giusti(),troppi=[...R.sel].filter(n=>!ok.includes(n)).length,mancano=ok.filter(n=>!R.sel.has(n)).length;R.wd='';
  if(!troppi&&!mancano){if(!R.err)for(const w of new Set(parole(x.en)))if(w in P.par&&!R.tocchi.has(w))P.par[w]=Math.min(2,P.par[w]+1);return avanza()}
  P.sbagli++;R.sb++;R.err++;
- if(R.err<2)R.msg=(troppi&&mancano?'Quasi! Qualcuno è di troppo e qualcuno manca.':troppi?(troppi>1?'Ne hai tolti troppi: per qualcuno la frase è vera.':'Ne hai tolto uno di troppo: per lui la frase è vera.'):(mancano>1?`Giusto fin qui, ma ne mancano ancora ${mancano}.`:'Giusto fin qui, ma ne manca ancora uno.'))+' Rileggi e riprova.';
- else{R.aiuti++;R.sol=true;R.qui=R.k;R.sel=new Set(x.via);R.msg='Ecco chi andava tolto. Guarda la traduzione, poi andiamo avanti.'}
+ if(R.err<2)R.msg=(troppi&&mancano?'Quasi! Qualcuno non c’entra e qualcuno manca.':troppi?(troppi>1?`Ce ne sono ${troppi} per cui la frase non è vera.`:'Ce n’è uno per cui la frase non è vera.'):(mancano>1?`Giusto fin qui, ma ne mancano ancora ${mancano}.`:'Giusto fin qui, ma ne manca ancora uno.'))+' Rileggi e riprova.';
+ else{R.aiuti++;R.sol=true;R.qui=R.k;R.sel=new Set(ok);R.msg='Ecco quelli giusti. Guarda la traduzione, poi andiamo avanti.'}
  salva();round()}
-function avanza(){R.ind[R.k].via.forEach(n=>R.via.add(n));R.sel=new Set;R.err=0;R.sol=false;R.qui=-1;R.wd='';R.tocchi=new Set;R.k++;
- if(R.k===R.ind.length)return fineGiro();R.msg=`Restano in ${R.op.length-R.via.size}. Nuova frase!`;round()}
+function avanza(){const da=R.sol?'Ne restano ':'Giusto: ne restano ';R.ind[R.k].via.forEach(n=>R.via.add(n));R.sel=new Set;R.err=0;R.sol=false;R.qui=-1;R.wd='';R.tocchi=new Set;R.k++;
+ if(R.k===R.ind.length)return fineGiro();R.msg=da+(R.op.length-R.via.size)+'. Nuova frase!';round()}
 function fineGiro(){const t=R.t,s=S(t),preso=R.aiuti<2;P.giri++;P.fuga=P.fuga.filter(x=>x!==t);
  if(!R.sb){if(++P.fila>=2){P.liv=Math.min(3,P.liv+1);P.fila=0}}else P.fila=0;
  if(!preso){P.fuga.push(t);P.liv=Math.max(1,P.liv-1);salva();return quadro('Si è nascosto!',el('p',{textContent:'Queste frasi erano difficili. Tornerà più tardi con altre. Intanto ecco cosa volevano dire:'}),indizi(0,R.ind.length,true),el('button',{className:'big',textContent:'Cerca un altro',onclick:nuovo}))}
@@ -507,7 +521,7 @@ function mieParole(){const k=Object.keys(P.par).sort((a,b)=>P.par[a]-P.par[b]||a
   el('ul',{className:'par'},...k.map(w=>{const s=el('button',{className:'sp','aria-label':'Ascolta '+w,onclick:()=>dici(w)});s.innerHTML=ALT;return el('li',{},s,el('b',{lang:'en',textContent:w}),el('span',{textContent:VOC[w]}),el('span',{className:'pip','aria-label':P.par[w]+' su 2',textContent:'●'.repeat(P.par[w])+'○'.repeat(2-P.par[w])}))})),
   el('p',{className:'it',textContent:`Per chi lo segue: ${P.giri} giri, ${P.trovati.length} trovati, ${P.sbagli} risposte sbagliate, indizi di livello ${P.liv} su 3.`}),z)}
 const FUORI=['head','col','aside','bar','foot'];
-function entra(push){if(!$('play').hidden)return;closeSel();closeList();closeSearch();$('play').hidden=false;inert(true,...FUORI);document.documentElement.style.overflow='hidden';if(push)history.pushState(null,'','#gioco');casa()}
+function entra(push){if(!$('play').hidden)return;closeSel();closeList();closeSearch();zitto();$('play').hidden=false;inert(true,...FUORI);document.documentElement.style.overflow='hidden';if(push)history.pushState(null,'','#gioco');casa()}
 function chiudi(){if($('play').hidden)return;window.speechSynthesis?.cancel();$('play').hidden=true;$('play').replaceChildren();inert(false,...FUORI);document.documentElement.style.overflow=''}
 function esci(){chiudi();go({},true)}
 function vedi(n){chiudi();go({g:'red',n,f:0,l:'en'})}
